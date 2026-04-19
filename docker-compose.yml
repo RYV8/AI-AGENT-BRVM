@@ -1,0 +1,132 @@
+services:
+  postgres:
+    build:
+      context: .
+      dockerfile: infra/postgres/Dockerfile
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-brvm}
+      POSTGRES_USER: ${POSTGRES_USER:-brvm}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-brvm}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/initdb:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-brvm} -d ${POSTGRES_DB:-brvm}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - brvm_network
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "512mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - brvm_network
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://brvm:brvm@postgres:5432/brvm}
+      ALEMBIC_DATABASE_URL: ${ALEMBIC_DATABASE_URL:-postgresql+psycopg://brvm:brvm@postgres:5432/brvm}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      RAW_STORAGE_PATH: /workspace/storage/raw
+      MARKET_SCHEDULE_PATH: /workspace/backend/app/core/market_calendar.json
+      EXTERNAL_CONFIGURATION_PATH: /workspace/Configuration.txt
+      OPENAI_COMPAT_BASE_URL: ${OPENAI_COMPAT_BASE_URL:-}
+      OPENAI_COMPAT_API_KEY: ${OPENAI_COMPAT_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      DEFAULT_MARKET_TIMEZONE: ${DEFAULT_MARKET_TIMEZONE:-}
+      BRVM_SESSION_OPEN: ${BRVM_SESSION_OPEN:-}
+      BRVM_SESSION_CLOSE: ${BRVM_SESSION_CLOSE:-}
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/workspace/backend
+      - ./storage:/workspace/storage
+      - ../Configuration.txt:/workspace/Configuration.txt:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/health >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    networks:
+      - brvm_network
+
+  scheduler:
+    build:
+      context: ./backend
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://brvm:brvm@postgres:5432/brvm}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      RAW_STORAGE_PATH: /workspace/storage/raw
+      MARKET_SCHEDULE_PATH: /workspace/backend/app/core/market_calendar.json
+      EXTERNAL_CONFIGURATION_PATH: /workspace/Configuration.txt
+      OPENAI_COMPAT_BASE_URL: ${OPENAI_COMPAT_BASE_URL:-}
+      OPENAI_COMPAT_API_KEY: ${OPENAI_COMPAT_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      DEFAULT_MARKET_TIMEZONE: ${DEFAULT_MARKET_TIMEZONE:-}
+      BRVM_SESSION_OPEN: ${BRVM_SESSION_OPEN:-}
+      BRVM_SESSION_CLOSE: ${BRVM_SESSION_CLOSE:-}
+    command: python -m app.tasks.scheduler
+    volumes:
+      - ./backend:/workspace/backend
+      - ./storage:/workspace/storage
+      - ../Configuration.txt:/workspace/Configuration.txt:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - brvm_network
+
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+    command: sh -c "npm install && npm run dev -- --hostname 0.0.0.0 --port 3000"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/workspace/frontend
+      - frontend_node_modules:/workspace/frontend/node_modules
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - brvm_network
+
+volumes:
+  postgres_data:
+  redis_data:
+  frontend_node_modules:
+
+networks:
+  brvm_network:
+    driver: bridge

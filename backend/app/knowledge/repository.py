@@ -1,0 +1,168 @@
+from __future__ import annotations
+
+import hashlib
+from datetime import date
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db.models import CitationRecord, DocumentChunk, DocumentEmbedding
+from app.knowledge.types import ChunkRecord
+
+
+async def insert_document_chunks(
+    session: AsyncSession,
+    *,
+    source_document_id: str | None,
+    company_symbol: str | None,
+    source_domain: str,
+    doc_year: int | None,
+    doc_type: str,
+    document_date: date | None,
+    document_checksum: str | None,
+    source_confidence: float,
+    chunks: list[ChunkRecord],
+    metadata: dict | None = None,
+) -> list[DocumentChunk]:
+    rows: list[DocumentChunk] = []
+
+    for chunk in chunks:
+        checksum = hashlib.sha256(chunk.chunk_text.encode("utf-8")).hexdigest()
+        existing = await session.scalar(
+            select(DocumentChunk).where(
+                DocumentChunk.source_document_id == source_document_id,
+                DocumentChunk.chunk_index == chunk.chunk_index,
+                DocumentChunk.page_number == chunk.page_number,
+            )
+        )
+
+        is_strong = source_confidence >= 0.8
+        if existing is None:
+            row = DocumentChunk(
+                source_document_id=source_document_id,
+                company_symbol=company_symbol,
+                source_domain=source_domain,
+                doc_year=doc_year,
+                doc_type=doc_type,
+                language=chunk.language,
+                page_number=chunk.page_number,
+                chunk_index=chunk.chunk_index,
+                token_count=chunk.token_count,
+                chunk_text=chunk.chunk_text,
+                chunk_checksum=checksum,
+                document_checksum=document_checksum,
+                document_date=document_date,
+                source_confidence=source_confidence,
+                is_evidence_strong=is_strong,
+                metadata_json=metadata,
+            )
+            session.add(row)
+            rows.append(row)
+            continue
+
+        existing.chunk_text = chunk.chunk_text
+        existing.token_count = chunk.token_count
+        existing.chunk_checksum = checksum
+        existing.source_confidence = source_confidence
+        existing.is_evidence_strong = is_strong
+        existing.metadata_json = metadata
+        rows.append(existing)
+
+    await session.commit()
+    for row in rows:
+        await session.refresh(row)
+    return rows
+
+
+async def upsert_chunk_embedding(
+    session: AsyncSession,
+    *,
+    chunk_id: str,
+    embedding_model: str,
+    vector: list[float],
+) -> DocumentEmbedding:
+    row = await session.scalar(
+        select(DocumentEmbedding).where(
+            DocumentEmbedding.chunk_id == chunk_id,
+            DocumentEmbedding.embedding_model == embedding_model,
+        )
+    )
+
+    if row is None:
+        row = DocumentEmbedding(
+            chunk_id=chunk_id,
+            embedding_model=embedding_model,
+            embedding_dim=len(vector),
+            embedding_vector=vector,
+        )
+        session.add(row)
+    else:
+        row.embedding_dim = len(vector)
+        row.embedding_vector = vector
+
+    await session.commit()
+    await session.refresh(row)
+    return row
+
+
+async def list_chunks_for_filters(
+    session: AsyncSession,
+    *,
+    company_symbol: str | None,
+    year: int | None,
+    doc_type: str | None,
+    language: str | None,
+    source_domain: str | None,
+    limit: int,
+) -> list[DocumentChunk]:
+    query = select(DocumentChunk)
+
+    if company_symbol:
+        query = query.where(DocumentChunk.company_symbol == company_symbol)
+    if year is not None:
+        query = query.where(DocumentChunk.doc_year == year)
+    if doc_type:
+        query = query.where(DocumentChunk.doc_type == doc_type)
+    if language:
+        query = query.where(DocumentChunk.language == language)
+    if source_domain:
+        query = query.where(DocumentChunk.source_domain == source_domain)
+
+    query = query.order_by(DocumentChunk.document_date.desc().nullslast(), DocumentChunk.created_at.desc()).limit(limit)
+    return list((await session.scalars(query)).all())
+
+
+async def get_embedding_for_chunk(
+    session: AsyncSession,
+    *,
+    chunk_id: str,
+    embedding_model: str,
+) -> DocumentEmbedding | None:
+    return await session.scalar(
+        select(DocumentEmbedding).where(
+            DocumentEmbedding.chunk_id == chunk_id,
+            DocumentEmbedding.embedding_model == embedding_model,
+        )
+    )
+
+
+async def record_citation(
+    session: AsyncSession,
+    *,
+    query_text: str,
+    company_symbol: str | None,
+    chunk_id: str | None,
+    source_document_id: str | None,
+    score: float,
+) -> CitationRecord:
+    row = CitationRecord(
+        query_text=query_text,
+        company_symbol=company_symbol,
+        chunk_id=chunk_id,
+        source_document_id=source_document_id,
+        score=score,
+    )
+    session.add(row)
+    await session.commit()
+    await session.refresh(row)
+    return row

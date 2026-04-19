@@ -1,0 +1,17 @@
+{
+  "timezone": "Africa/Abidjan",
+  "default_session": {
+    "open": "09:00",
+    "close": "15:30"
+  },
+  "weekdays": {
+    "monday": true,
+    "tuesday": true,
+    "wednesday": true,
+    "thursday": true,
+    "friday": true,
+    "saturday": false,
+    "sunday": false
+  },
+  "holidays": []
+}

@@ -1,0 +1,75 @@
+from __future__ import annotations
+
+import hashlib
+import math
+
+from app.core.config import Settings, get_settings
+from app.core.logging import get_logger
+
+logger = get_logger(__name__)
+
+
+class LocalEmbeddingService:
+    """
+    Local embedding service with deterministic fallback.
+
+    Primary target model remains BAAI/bge-m3. If local runtime dependencies
+    are missing, we keep a deterministic hashing fallback so indexing/retrieval
+    flows stay testable and local-only.
+    """
+
+    def __init__(self, model_name: str, vector_dim: int = 1024) -> None:
+        self.model_name = model_name
+        self.vector_dim = vector_dim
+        self._model = None
+        self._model_load_attempted = False
+
+    @classmethod
+    def from_settings(cls, settings: Settings | None = None) -> "LocalEmbeddingService":
+        current = settings or get_settings()
+        return cls(model_name=current.local_embedding_model)
+
+    def _load_model(self):
+        if self._model_load_attempted:
+            return self._model
+        self._model_load_attempted = True
+
+        try:
+            from sentence_transformers import SentenceTransformer  # type: ignore
+
+            self._model = SentenceTransformer(self.model_name)
+            logger.info("embedding_model_loaded", model=self.model_name)
+        except Exception as exc:
+            logger.warning("embedding_model_fallback", model=self.model_name, error=str(exc))
+            self._model = None
+
+        return self._model
+
+    def _hash_embedding(self, text: str) -> list[float]:
+        digest = hashlib.sha256(text.encode("utf-8")).digest()
+        values: list[float] = []
+        while len(values) < self.vector_dim:
+            for byte in digest:
+                values.append((byte / 255.0) * 2.0 - 1.0)
+                if len(values) >= self.vector_dim:
+                    break
+            digest = hashlib.sha256(digest).digest()
+
+        norm = math.sqrt(sum(item * item for item in values)) or 1.0
+        return [item / norm for item in values]
+
+    def embed_text(self, text: str) -> list[float]:
+        model = self._load_model()
+        if model is None:
+            return self._hash_embedding(text)
+
+        vector = model.encode(text, normalize_embeddings=True)  # type: ignore[no-untyped-call]
+        return [float(item) for item in vector[: self.vector_dim]]
+
+
+def cosine_similarity(vec_a: list[float], vec_b: list[float]) -> float:
+    if not vec_a or not vec_b:
+        return 0.0
+    size = min(len(vec_a), len(vec_b))
+    dot = sum(vec_a[i] * vec_b[i] for i in range(size))
+    return float(dot)
