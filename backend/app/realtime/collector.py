@@ -38,7 +38,7 @@ class IntradayCollector:
             )
 
         errors.extend(brvm_outcome.errors)
-        records, sika_outcome = await self.sika.collect_prices(symbol=symbol)
+        records, sika_outcome = await self.sika.collect_prices(company_symbol=symbol)
         if records:
             record = records[-1]
             day_change_pct = None

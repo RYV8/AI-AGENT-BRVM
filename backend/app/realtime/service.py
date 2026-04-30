@@ -2,13 +2,18 @@ from __future__ import annotations
 
 from dataclasses import asdict
 from datetime import datetime
+from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.analytics.pipeline import build_analysis_input_from_records
+from app.analytics.service import AnalyticsService
 from app.core.config import Settings, get_settings
 from app.core.logging import get_logger
+from app.db.models import Dividend, FinancialStatementLine, MarketPriceDaily
 from app.realtime.anomaly import SnapshotCache, detect_intraday_events
 from app.realtime.bus import EVENT_BUS
 from app.realtime.collector import IntradayCollector
@@ -33,6 +38,7 @@ class RealtimeEngine:
         self.session_service = MarketSessionService(self.settings)
         self.collector = IntradayCollector(self.settings.raw_storage_path)
         self.explainer = RealtimeExplainer()
+        self.analytics_service = AnalyticsService()
         self.cache = SnapshotCache()
         self.market_tz = ZoneInfo(self.settings.default_market_timezone or "Africa/Abidjan")
 
@@ -68,6 +74,67 @@ class RealtimeEngine:
 
     def _now_market(self) -> datetime:
         return datetime.now(tz=self.market_tz)
+
+    async def _refresh_analytics_for_symbol(
+        self,
+        session: AsyncSession,
+        *,
+        symbol: str,
+        snapshot,
+        as_of_date,
+    ) -> None:
+        statement_rows = list(
+            (
+                await session.scalars(
+                    select(FinancialStatementLine)
+                    .where(FinancialStatementLine.company_symbol == symbol)
+                    .order_by(FinancialStatementLine.fiscal_year.asc())
+                )
+            ).all()
+        )
+        dividend_rows = list(
+            (
+                await session.scalars(
+                    select(Dividend)
+                    .where(Dividend.company_symbol == symbol)
+                    .order_by(Dividend.fiscal_year.asc())
+                )
+            ).all()
+        )
+        price_rows = list(
+            (
+                await session.scalars(
+                    select(MarketPriceDaily)
+                    .where(
+                        MarketPriceDaily.company_symbol == symbol,
+                        MarketPriceDaily.trade_date < as_of_date,
+                    )
+                    .order_by(MarketPriceDaily.trade_date.asc())
+                )
+            ).all()
+        )
+
+        synthetic_price = SimpleNamespace(
+            company_symbol=symbol,
+            trade_date=as_of_date,
+            open_price=snapshot.last_price,
+            high_price=snapshot.last_price,
+            low_price=snapshot.last_price,
+            close_price=snapshot.last_price,
+            volume=snapshot.cumulative_volume,
+            value_traded=(snapshot.last_price * snapshot.cumulative_volume) if snapshot.cumulative_volume is not None else None,
+            source_domain=snapshot.source_domain,
+        )
+        price_rows.append(synthetic_price)
+
+        payload = build_analysis_input_from_records(
+            symbol=symbol,
+            statement_rows=statement_rows,
+            dividends=dividend_rows,
+            price_rows=price_rows,
+            as_of_date=as_of_date,
+        )
+        await self.analytics_service.evaluate_and_persist(session, payload=payload, as_of_date=as_of_date)
 
     async def run_poll_once(
         self,
@@ -129,6 +196,16 @@ class RealtimeEngine:
                 generated_events=len(events),
                 snapshot=asdict(snapshot),
             )
+
+            try:
+                await self._refresh_analytics_for_symbol(
+                    session,
+                    symbol=symbol,
+                    snapshot=snapshot,
+                    as_of_date=now.date(),
+                )
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("realtime_analytics_refresh_failed", symbol=symbol, error=str(exc))
 
         return {
             "status": "ok",

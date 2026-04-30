@@ -105,6 +105,48 @@ async def upsert_chunk_embedding(
     return row
 
 
+async def upsert_chunk_embeddings(
+    session: AsyncSession,
+    *,
+    embedding_model: str,
+    vectors_by_chunk_id: dict[str, list[float]],
+) -> int:
+    if not vectors_by_chunk_id:
+        return 0
+
+    chunk_ids = list(vectors_by_chunk_id)
+    existing_rows = list(
+        (
+            await session.scalars(
+                select(DocumentEmbedding).where(
+                    DocumentEmbedding.chunk_id.in_(chunk_ids),
+                    DocumentEmbedding.embedding_model == embedding_model,
+                )
+            )
+        ).all()
+    )
+    existing_by_chunk_id = {row.chunk_id: row for row in existing_rows}
+
+    for chunk_id, vector in vectors_by_chunk_id.items():
+        row = existing_by_chunk_id.get(chunk_id)
+        if row is None:
+            session.add(
+                DocumentEmbedding(
+                    chunk_id=chunk_id,
+                    embedding_model=embedding_model,
+                    embedding_dim=len(vector),
+                    embedding_vector=vector,
+                )
+            )
+            continue
+
+        row.embedding_dim = len(vector)
+        row.embedding_vector = vector
+
+    await session.commit()
+    return len(vectors_by_chunk_id)
+
+
 async def list_chunks_for_filters(
     session: AsyncSession,
     *,

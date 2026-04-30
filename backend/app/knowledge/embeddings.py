@@ -13,26 +13,32 @@ class LocalEmbeddingService:
     """
     Local embedding service with deterministic fallback.
 
-    Primary target model remains BAAI/bge-m3. If local runtime dependencies
-    are missing, we keep a deterministic hashing fallback so indexing/retrieval
-    flows stay testable and local-only.
+    Primary target model remains BAAI/bge-m3. When the backend is forced to
+    ``hash``, we skip model probing entirely and keep the deterministic hashing
+    fallback for offline jobs.
     """
 
-    def __init__(self, model_name: str, vector_dim: int = 1024) -> None:
+    def __init__(self, model_name: str, vector_dim: int = 1024, backend: str = "auto") -> None:
         self.model_name = model_name
         self.vector_dim = vector_dim
+        self.backend = (backend or "auto").strip().lower()
         self._model = None
         self._model_load_attempted = False
 
     @classmethod
     def from_settings(cls, settings: Settings | None = None) -> "LocalEmbeddingService":
         current = settings or get_settings()
-        return cls(model_name=current.local_embedding_model)
+        return cls(model_name=current.local_embedding_model, backend=current.local_embedding_backend)
 
     def _load_model(self):
         if self._model_load_attempted:
             return self._model
         self._model_load_attempted = True
+
+        if self.backend == "hash":
+            logger.info("embedding_model_hash_backend", model=self.model_name)
+            self._model = None
+            return None
 
         try:
             from sentence_transformers import SentenceTransformer  # type: ignore
@@ -44,6 +50,9 @@ class LocalEmbeddingService:
             self._model = None
 
         return self._model
+
+    def has_native_model(self) -> bool:
+        return self._load_model() is not None
 
     def _hash_embedding(self, text: str) -> list[float]:
         digest = hashlib.sha256(text.encode("utf-8")).digest()

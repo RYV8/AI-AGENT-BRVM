@@ -6,7 +6,8 @@ from datetime import date
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.llm.clients.openai_compat import OpenAICompatClient
+from app.llm.factory import build_default_provider_factory
+from app.llm.router import build_default_router
 from app.sentiment.repository import replace_sentiment_snapshot, upsert_news_articles
 from app.sentiment.types import NewsItem, ProcessedNewsItem
 
@@ -43,9 +44,9 @@ def _base_sentiment(item: NewsItem) -> tuple[str, float]:
 
 
 async def _llm_refine_ambiguous(
-    client: OpenAICompatClient,
+    provider_factory,
     *,
-    model: str,
+    model,
     title: str,
     body: str,
 ) -> tuple[str, float, str, float]:
@@ -54,7 +55,7 @@ async def _llm_refine_ambiguous(
         "Respond as JSON with keys relevance_label,relevance_score,sentiment_label,sentiment_score. "
         f"Title: {title}\nBody: {body[:1200]}"
     )
-    response = await client.chat_completions(
+    response = await provider_factory.chat_completions(
         model=model,
         messages=[{"role": "user", "content": prompt}],
         max_tokens=120,
@@ -81,16 +82,26 @@ async def _llm_refine_ambiguous(
 
 class SentimentPipeline:
     def __init__(self) -> None:
-        self._llm_client: OpenAICompatClient | None = None
+        self._router = None
+        self._provider_factory = None
 
-    def _get_llm_client(self) -> OpenAICompatClient | None:
-        if self._llm_client is not None:
-            return self._llm_client
+    def _get_router(self):
+        if self._router is not None:
+            return self._router
         try:
-            self._llm_client = OpenAICompatClient.from_settings()
+            self._router = build_default_router()
         except Exception:
-            self._llm_client = None
-        return self._llm_client
+            self._router = None
+        return self._router
+
+    def _get_provider_factory(self):
+        if self._provider_factory is not None:
+            return self._provider_factory
+        try:
+            self._provider_factory = build_default_provider_factory()
+        except Exception:
+            self._provider_factory = None
+        return self._provider_factory
 
     async def process_news(
         self,
@@ -110,7 +121,14 @@ class SentimentPipeline:
             deduped.append(item)
 
         processed: list[ProcessedNewsItem] = []
-        llm_client = self._get_llm_client()
+        provider_factory = self._get_provider_factory()
+        model_spec = None
+        router = self._get_router() if provider_factory is not None else None
+        if provider_factory is not None and router is not None:
+            candidates = router.fallback_chain("extract_fast")
+            model_spec = next((candidate for candidate in candidates if candidate.model_id == llm_model_ambiguous), None)
+            if model_spec is None:
+                model_spec = candidates[0] if candidates else None
 
         for item in deduped:
             checksum = _checksum(item.title, item.body_text)
@@ -118,11 +136,11 @@ class SentimentPipeline:
             sentiment_label, sentiment_score = _base_sentiment(item)
 
             ambiguous = abs(sentiment_score) < 0.05 and 0.45 <= relevance_score <= 0.65
-            if ambiguous and llm_client is not None:
+            if ambiguous and provider_factory is not None and model_spec is not None:
                 try:
                     relevance_label, relevance_score, sentiment_label, sentiment_score = await _llm_refine_ambiguous(
-                        llm_client,
-                        model=llm_model_ambiguous,
+                        provider_factory,
+                        model=model_spec,
                         title=item.title,
                         body=item.body_text,
                     )

@@ -11,9 +11,11 @@ htmlcov/
 venv/
 node_modules/
 .next/
+.next-codex/
 dist/
 build/
 .env
+.env.example
 storage/raw/*
 !storage/raw/.gitkeep
 backend/alembic/versions/__pycache__/
@@ -24,3 +26,5 @@ yarn-error.log*
 .DS_Store
 
 *.egg-info/
+Configuration.txt
+brvm_project/docs

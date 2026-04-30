@@ -104,6 +104,7 @@ services:
       context: ./frontend
     environment:
       NEXT_PUBLIC_API_BASE_URL: /api
+      API_BASE_URL_INTERNAL: http://backend:8000
     command: sh -c "npm run build && npm run start"
     depends_on:
       backend:

@@ -4,23 +4,65 @@ from dataclasses import asdict
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import Settings, get_settings
 from app.knowledge.chunking import chunk_text
 from app.knowledge.embeddings import LocalEmbeddingService
-from app.knowledge.repository import insert_document_chunks, record_citation, upsert_chunk_embedding
+from app.knowledge.repository import insert_document_chunks, record_citation, upsert_chunk_embeddings
 from app.knowledge.retriever import HybridRetriever
 from app.knowledge.types import CitationResult, DocumentIngestRequest, SearchFilters
 
 
 class KnowledgeService:
-    def __init__(self, embedding_service: LocalEmbeddingService | None = None) -> None:
-        self.embedding_service = embedding_service or LocalEmbeddingService.from_settings()
+    def __init__(
+        self,
+        embedding_service: LocalEmbeddingService | None = None,
+        *,
+        settings: Settings | None = None,
+        embedding_backend: str | None = None,
+    ) -> None:
+        current = settings or get_settings()
+        if embedding_service is None:
+            if embedding_backend is not None:
+                embedding_service = LocalEmbeddingService(
+                    model_name=current.local_embedding_model,
+                    backend=embedding_backend,
+                )
+            else:
+                embedding_service = LocalEmbeddingService.from_settings(current)
+        self.embedding_service = embedding_service
         self.retriever = HybridRetriever(embedding_service=self.embedding_service)
 
-    async def ingest_document(self, session: AsyncSession, payload: DocumentIngestRequest) -> dict[str, int | str]:
-        chunks = chunk_text(
+    @staticmethod
+    def _chunk_payload(payload: DocumentIngestRequest):
+        if payload.page_texts:
+            rows = []
+            chunk_index_offset = 0
+            for page_number, page_text in enumerate(payload.page_texts, start=1):
+                page_chunks = chunk_text(
+                    page_text,
+                    language=payload.language,
+                    page_number=page_number,
+                )
+                for chunk in page_chunks:
+                    rows.append(
+                        chunk.__class__(
+                            chunk_index=chunk.chunk_index + chunk_index_offset,
+                            chunk_text=chunk.chunk_text,
+                            token_count=chunk.token_count,
+                            page_number=chunk.page_number,
+                            language=chunk.language,
+                        )
+                    )
+                chunk_index_offset += len(page_chunks)
+            return rows
+
+        return chunk_text(
             payload.text_content,
             language=payload.language,
         )
+
+    async def ingest_document(self, session: AsyncSession, payload: DocumentIngestRequest) -> dict[str, int | str]:
+        chunks = self._chunk_payload(payload)
         if not chunks:
             return {"chunks": 0, "embeddings": 0, "model": self.embedding_service.model_name}
 
@@ -39,16 +81,14 @@ class KnowledgeService:
             metadata=payload.metadata,
         )
 
-        embeddings_written = 0
-        for row in rows:
-            vector = self.embedding_service.embed_text(row.chunk_text)
-            await upsert_chunk_embedding(
-                session,
-                chunk_id=row.id,
-                embedding_model=self.embedding_service.model_name,
-                vector=vector,
-            )
-            embeddings_written += 1
+        embeddings_written = await upsert_chunk_embeddings(
+            session,
+            embedding_model=self.embedding_service.model_name,
+            vectors_by_chunk_id={
+                row.id: self.embedding_service.embed_text(row.chunk_text)
+                for row in rows
+            },
+        )
 
         return {
             "chunks": len(rows),

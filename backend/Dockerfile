@@ -7,7 +7,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /workspace/backend
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends build-essential curl \
+    && apt-get install -y --no-install-recommends build-essential curl poppler-utils libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY pyproject.toml ./
@@ -16,6 +16,6 @@ COPY alembic.ini ./
 COPY alembic ./alembic
 COPY tests ./tests
 
-RUN pip install -e .[dev]
+RUN pip install -e .[dev,embeddings,ocr]
 
 EXPOSE 8000

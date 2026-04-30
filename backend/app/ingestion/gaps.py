@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -24,7 +24,7 @@ class GapRecorder:
         status: str = "open",
     ) -> dict[str, Any]:
         payload = {
-            "recorded_at": datetime.utcnow().isoformat(),
+            "recorded_at": datetime.now(timezone.utc).isoformat(),
             "source_domain": source_domain,
             "gap_type": gap_type,
             "details": details,
@@ -80,7 +80,7 @@ def build_gap_report(gap_file_path: str | Path, output_path: str | Path) -> dict
             bucket["types"][gap_type] = int(bucket["types"].get(gap_type, 0)) + 1
 
     report = {
-        "generated_at": datetime.utcnow().isoformat(),
+        "generated_at": datetime.now(timezone.utc).isoformat(),
         "groups": sorted(grouped.values(), key=lambda item: (item["company_symbol"], str(item["gap_year"]))),
         "total_groups": len(grouped),
     }

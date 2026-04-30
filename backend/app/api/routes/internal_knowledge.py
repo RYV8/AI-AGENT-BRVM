@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth.deps import require_endpoint_access
 from app.db.session import get_db_session
 from app.knowledge.service import KnowledgeService
 from app.knowledge.types import SearchFilters
@@ -35,6 +36,7 @@ def _services() -> _ServiceContainer:
 @router.post("/search")
 async def search_knowledge(
     payload: SearchRequest,
+    _auth=Depends(require_endpoint_access("internal_knowledge.search")),
     db: AsyncSession = Depends(get_db_session),
     services: _ServiceContainer = Depends(_services),
 ) -> dict:

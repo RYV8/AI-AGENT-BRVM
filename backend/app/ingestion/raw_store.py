@@ -17,12 +17,18 @@ class RawPayloadStore:
         self.cache_path.mkdir(parents=True, exist_ok=True)
         self.payload_path.mkdir(parents=True, exist_ok=True)
 
-    def _url_cache_file(self, request_url: str) -> Path:
-        key = hashlib.sha1(request_url.encode("utf-8")).hexdigest()
+    def _cache_key(self, request_url: str, *, request_method: str = 'GET', request_body: bytes | str = b'') -> str:
+        body_bytes = request_body.encode('utf-8') if isinstance(request_body, str) else request_body
+        digest = hashlib.sha1(body_bytes).hexdigest()
+        payload = f'{request_method.upper()}\n{request_url}\n{digest}'
+        return hashlib.sha1(payload.encode('utf-8')).hexdigest()
+
+    def _url_cache_file(self, request_url: str, *, request_method: str = 'GET', request_body: bytes | str = b'') -> Path:
+        key = self._cache_key(request_url, request_method=request_method, request_body=request_body)
         return self.cache_path / f"{key}.json"
 
-    def lookup(self, request_url: str) -> dict[str, Any] | None:
-        cache_file = self._url_cache_file(request_url)
+    def lookup(self, request_url: str, *, request_method: str = 'GET', request_body: bytes | str = b'') -> dict[str, Any] | None:
+        cache_file = self._url_cache_file(request_url, request_method=request_method, request_body=request_body)
         if not cache_file.exists():
             return None
         try:
@@ -60,6 +66,9 @@ class RawPayloadStore:
 
         metadata = {
             "request_url": fetch_result.request_url,
+            "request_method": fetch_result.request_method,
+            "request_body_sha1": hashlib.sha1(fetch_result.request_body).hexdigest(),
+            "response_url": fetch_result.response_url,
             "payload_sha256": digest,
             "payload_path": str(payload_file),
             "content_length": len(fetch_result.body),
@@ -75,5 +84,9 @@ class RawPayloadStore:
             "headers": fetch_result.headers,
         }
 
-        self._url_cache_file(fetch_result.request_url).write_text(json.dumps(metadata, ensure_ascii=True), encoding="utf-8")
+        self._url_cache_file(
+            fetch_result.request_url,
+            request_method=fetch_result.request_method,
+            request_body=fetch_result.request_body,
+        ).write_text(json.dumps(metadata, ensure_ascii=True), encoding="utf-8")
         return metadata

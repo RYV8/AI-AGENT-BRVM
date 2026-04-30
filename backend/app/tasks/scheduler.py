@@ -16,7 +16,7 @@ logger = get_logger(__name__)
 async def main() -> None:
     session_factory = get_session_factory()
     engine = RealtimeEngine(settings)
-    symbols = [item.symbol for item in MVP_UNIVERSE_FALLBACK[:20]]
+    symbols = [item.symbol for item in MVP_UNIVERSE_FALLBACK]
 
     logger.info(
         "scheduler_started",

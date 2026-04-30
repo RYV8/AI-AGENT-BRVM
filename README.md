@@ -141,6 +141,18 @@ Principes non negociables :
 
 Le produit est un systeme d'aide a la decision. Il ne doit jamais etre presente comme un conseil en investissement personnalise ni comme un moteur d'execution automatique d'ordres.
 
+## Operations et deploiement
+
+Les elements TODO-09 sont centralises sous `ops/`:
+
+- environnements: `ops/environments/`
+- observabilite: `ops/observability/sql/`
+- evals: `ops/evals/`
+- runbooks incidents et backup/restore: `ops/runbooks/`
+- deploiement staging: `ops/deployment/staging.md`
+
+Le CI/CD est defini dans `.github/workflows/`.
+
 ## Demarrage rapide TODO-01
 
 Prerequis locaux minimaux : `python3`, `node`, `npm`, `docker`, `docker compose`.
@@ -149,7 +161,7 @@ Prerequis locaux minimaux : `python3`, `node`, `npm`, `docker`, `docker compose`
 
 ```bash
 cd brvm_project/backend
-python3 -m pip install -e .[dev]
+python3 -m pip install -e .[dev,embeddings,ocr]
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
@@ -165,6 +177,34 @@ npm run dev -- --hostname 0.0.0.0 --port 3000
 cd brvm_project
 docker compose up --build
 ```
+
+### Base distante recommandee : Supabase
+
+Le backend supporte directement une base PostgreSQL managée type Supabase.
+
+Points pratiques :
+
+- `DATABASE_URL` est utilisee par l'application en mode async SQLAlchemy
+- `ALEMBIC_DATABASE_URL` est utilisee par Alembic pour les migrations sync
+- si `SUPABASE_DATABASE_URL` est renseignee, l'application peut l'utiliser sans dependre de `postgres` en local
+- si `SUPABASE_DIRECT_URL` est renseignee, Alembic l'utilise pour les migrations
+- les URLs `postgresql://...` sont converties automatiquement vers `postgresql+asyncpg://...` et `postgresql+psycopg://...`
+
+Exemple minimal :
+
+```env
+SUPABASE_DATABASE_URL=postgresql://postgres.<project-ref>:<password>@aws-0-eu-west-3.pooler.supabase.com:6543/postgres?sslmode=require
+SUPABASE_DIRECT_URL=postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres?sslmode=require
+```
+
+Commande type pour migrer :
+
+```bash
+cd brvm_project/backend
+alembic upgrade head
+```
+
+Si tu lances le backend hors Docker sans ces variables, la valeur par defaut `@postgres:5432` ne marchera pas, car `postgres` est un hostname reserve au reseau Compose.
 
 ### Verifications minimales
 

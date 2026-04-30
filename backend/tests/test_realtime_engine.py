@@ -8,7 +8,7 @@ from sqlalchemy import select
 
 from app.core.config import Settings
 from app.db.base import Base
-from app.db.models import RealtimeEvent
+from app.db.models import CompanySnapshot, DailyFactor, RealtimeEvent
 from app.ingestion.repository import sync_source_registry
 from app.realtime.service import RealtimeEngine
 from app.realtime.types import IntradaySnapshot
@@ -70,6 +70,8 @@ async def test_realtime_engine_generates_events_with_llm_fallback_safe(sqlite_as
 
         rows = (await session.scalars(select(RealtimeEvent))).all()
         assert len(rows) >= 1
+        assert await session.scalar(select(DailyFactor)) is not None
+        assert await session.scalar(select(CompanySnapshot)) is not None
 
 
 async def test_realtime_engine_handles_llm_unavailable(sqlite_async_session_factory) -> None:

@@ -30,6 +30,7 @@ class DocumentIngestRequest:
     document_checksum: str | None
     source_confidence: float
     text_content: str
+    page_texts: list[str] | None = None
     language: str = "fr"
     metadata: dict | None = None
 

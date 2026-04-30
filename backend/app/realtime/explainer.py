@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from app.core.exceptions import ExternalAPIError, ProviderNotConfiguredError, RoutingError
-from app.llm.clients.openai_compat import OpenAICompatClient
+from app.llm.factory import build_default_provider_factory
 from app.llm.router import build_default_router
 from app.realtime.types import RealtimeEventPayload
 
@@ -11,7 +11,7 @@ class RealtimeExplainer:
         try:
             router = build_default_router()
             model = router.select_model(profile)
-            client = OpenAICompatClient.from_settings()
+            provider_factory = build_default_provider_factory()
         except (RoutingError, ProviderNotConfiguredError):
             return None, "unavailable"
 
@@ -22,8 +22,8 @@ class RealtimeExplainer:
         )
 
         try:
-            response = await client.chat_completions(
-                model=model.model_id,
+            response = await provider_factory.chat_completions(
+                model=model,
                 messages=[{"role": "user", "content": prompt}],
                 max_tokens=80,
                 temperature=0.1,
