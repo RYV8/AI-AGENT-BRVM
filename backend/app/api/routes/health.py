@@ -6,7 +6,7 @@ from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.core.config import Settings, get_settings
+from app.core.config import LOCAL_ENVIRONMENTS, Settings, get_settings
 from app.db.session import get_engine
 from app.llm.registry import build_default_registry
 
@@ -36,6 +36,12 @@ async def _probe_redis(settings: Settings) -> dict[str, object]:
 
 async def _probe_supabase_auth(settings: Settings) -> dict[str, object]:
     if not settings.supabase_url or not settings.supabase_anon_key_value:
+        if settings.app_env in LOCAL_ENVIRONMENTS:
+            return {
+                "ok": True,
+                "skipped": True,
+                "detail": "Supabase auth is not configured in local or test environments.",
+            }
         return {"ok": False, "detail": "Supabase auth is not configured."}
 
     url = f"{settings.supabase_url}/auth/v1/settings"

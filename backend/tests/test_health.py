@@ -50,6 +50,25 @@ def test_ready_endpoint_reports_checks(monkeypatch):
     assert payload["market"]["timezone"] == "Africa/Abidjan"
 
 
+def test_ready_endpoint_skips_supabase_when_unconfigured_locally(monkeypatch):
+    monkeypatch.delenv("SUPABASE_URL", raising=False)
+    monkeypatch.delenv("SUPABASE_ANON_KEY", raising=False)
+    monkeypatch.setattr(health_routes, "_probe_database", _ok_probe)
+    monkeypatch.setattr(health_routes, "_probe_redis", _ok_probe)
+    monkeypatch.setattr(health_routes, "_probe_whatsapp_provider", _ok_whatsapp)
+
+    app = create_app()
+    client = TestClient(app)
+
+    response = client.get("/ready")
+    assert response.status_code == 200
+
+    payload = response.json()
+    assert payload["status"] == "ready"
+    assert payload["checks"]["supabase_auth"]["ok"] is True
+    assert payload["checks"]["supabase_auth"]["skipped"] is True
+
+
 def test_health_alias_returns_503_when_dependency_fails(monkeypatch):
     monkeypatch.setenv("SUPABASE_URL", "https://project-ref.supabase.co")
     monkeypatch.setenv("SUPABASE_ANON_KEY", "anon-key")

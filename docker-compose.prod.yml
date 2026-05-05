@@ -42,6 +42,7 @@ services:
       DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://brvm:brvm@postgres:5432/brvm}
       ALEMBIC_DATABASE_URL: ${ALEMBIC_DATABASE_URL:-postgresql+psycopg://brvm:brvm@postgres:5432/brvm}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      LOCAL_EMBEDDING_BACKEND: ${LOCAL_EMBEDDING_BACKEND:-hash}
       RAW_STORAGE_PATH: /workspace/storage/raw
       MARKET_SCHEDULE_PATH: /workspace/backend/app/core/market_calendar.json
       EXTERNAL_CONFIGURATION_PATH: /workspace/Configuration.txt
@@ -77,6 +78,7 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://brvm:brvm@postgres:5432/brvm}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      LOCAL_EMBEDDING_BACKEND: ${LOCAL_EMBEDDING_BACKEND:-hash}
       RAW_STORAGE_PATH: /workspace/storage/raw
       MARKET_SCHEDULE_PATH: /workspace/backend/app/core/market_calendar.json
       EXTERNAL_CONFIGURATION_PATH: /workspace/Configuration.txt

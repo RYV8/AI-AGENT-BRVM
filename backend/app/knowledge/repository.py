@@ -25,16 +25,25 @@ async def insert_document_chunks(
     metadata: dict | None = None,
 ) -> list[DocumentChunk]:
     rows: list[DocumentChunk] = []
+    existing_rows = list(
+        (
+            await session.scalars(
+                select(DocumentChunk).where(
+                    DocumentChunk.source_document_id.is_(None)
+                    if source_document_id is None
+                    else DocumentChunk.source_document_id == source_document_id
+                )
+            )
+        ).all()
+    )
+    existing_by_key = {
+        (row.source_document_id, row.chunk_index, row.page_number): row
+        for row in existing_rows
+    }
 
     for chunk in chunks:
         checksum = hashlib.sha256(chunk.chunk_text.encode("utf-8")).hexdigest()
-        existing = await session.scalar(
-            select(DocumentChunk).where(
-                DocumentChunk.source_document_id == source_document_id,
-                DocumentChunk.chunk_index == chunk.chunk_index,
-                DocumentChunk.page_number == chunk.page_number,
-            )
-        )
+        existing = existing_by_key.get((source_document_id, chunk.chunk_index, chunk.page_number))
 
         is_strong = source_confidence >= 0.8
         if existing is None:
@@ -58,6 +67,7 @@ async def insert_document_chunks(
             )
             session.add(row)
             rows.append(row)
+            existing_by_key[(source_document_id, chunk.chunk_index, chunk.page_number)] = row
             continue
 
         existing.chunk_text = chunk.chunk_text
@@ -69,8 +79,6 @@ async def insert_document_chunks(
         rows.append(existing)
 
     await session.commit()
-    for row in rows:
-        await session.refresh(row)
     return rows
 
 
@@ -101,7 +109,6 @@ async def upsert_chunk_embedding(
         row.embedding_vector = vector
 
     await session.commit()
-    await session.refresh(row)
     return row
 
 
