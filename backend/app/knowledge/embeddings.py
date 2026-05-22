@@ -13,7 +13,7 @@ class LocalEmbeddingService:
     """
     Local embedding service with deterministic fallback.
 
-    Primary target model remains BAAI/bge-m3. When the backend is forced to
+    Primary target model is sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2. When the backend is forced to
     ``hash``, we skip model probing entirely and keep the deterministic hashing
     fallback for offline jobs.
     """
@@ -24,6 +24,30 @@ class LocalEmbeddingService:
         self.backend = (backend or "auto").strip().lower()
         self._model = None
         self._model_load_attempted = False
+
+    @property
+    def embedding_model_name(self) -> str:
+        """Return the logical embedding model identifier stored in the DB.
+
+        The raw model name stays stable for the deterministic hash backend so we
+        preserve the current corpus. The native backend gets a versioned suffix
+        so we can backfill and query both spaces independently.
+        """
+
+        if self._load_model() is None:
+            return self.model_name
+
+        if self.backend == "hash":
+            return self.model_name
+        return f"{self.model_name}:native"
+
+    @property
+    def resolved_backend(self) -> str:
+        if self._load_model() is None:
+            return "hash"
+        if self.backend == "hash":
+            return "hash"
+        return "native"
 
     @classmethod
     def from_settings(cls, settings: Settings | None = None) -> "LocalEmbeddingService":
@@ -67,13 +91,55 @@ class LocalEmbeddingService:
         norm = math.sqrt(sum(item * item for item in values)) or 1.0
         return [item / norm for item in values]
 
+    def _pad_or_trim(self, vector: list[float]) -> list[float]:
+        if len(vector) < self.vector_dim:
+            vector.extend([0.0] * (self.vector_dim - len(vector)))
+        return vector[: self.vector_dim]
+
+    def _encode_with_model(self, model, payload: str | list[str]):
+        try:
+            return model.encode(  # type: ignore[no-untyped-call]
+                payload,
+                batch_size=max(1, min(len(payload), 64)) if isinstance(payload, list) else None,
+                convert_to_numpy=True,
+                normalize_embeddings=True,
+                show_progress_bar=False,
+            )
+        except TypeError:
+            if isinstance(payload, list):
+                try:
+                    return model.encode(payload, normalize_embeddings=True)  # type: ignore[no-untyped-call]
+                except TypeError:
+                    return model.encode(payload)  # type: ignore[no-untyped-call]
+            try:
+                return model.encode(payload, normalize_embeddings=True)  # type: ignore[no-untyped-call]
+            except TypeError:
+                return model.encode(payload)  # type: ignore[no-untyped-call]
+
+    def embed_texts(self, texts: list[str]) -> list[list[float]]:
+        if not texts:
+            return []
+
+        model = self._load_model()
+        if model is None:
+            return [self._hash_embedding(text) for text in texts]
+
+        encoded = self._encode_with_model(model, texts)
+        raw_vectors = encoded.tolist() if hasattr(encoded, 'tolist') else encoded
+        if not raw_vectors:
+            return []
+        if isinstance(raw_vectors[0], (int, float)):
+            raw_vectors = [raw_vectors]
+        return [self._pad_or_trim([float(item) for item in vector]) for vector in raw_vectors]
+
     def embed_text(self, text: str) -> list[float]:
         model = self._load_model()
         if model is None:
             return self._hash_embedding(text)
 
-        vector = model.encode(text, normalize_embeddings=True)  # type: ignore[no-untyped-call]
-        return [float(item) for item in vector[: self.vector_dim]]
+        vector = self._encode_with_model(model, text)
+        raw_vector = vector.tolist() if hasattr(vector, 'tolist') else vector
+        return self._pad_or_trim([float(item) for item in raw_vector])
 
 
 def cosine_similarity(vec_a: list[float], vec_b: list[float]) -> float:

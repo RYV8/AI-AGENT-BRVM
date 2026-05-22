@@ -23,6 +23,7 @@ from app.ingestion.repository import (
     insert_documents,
     insert_gap,
     insert_market_prices,
+    resolve_gaps,
     start_ingestion_run,
     store_raw_payloads,
     sync_source_registry,
@@ -338,6 +339,14 @@ async def _persist_universe_run(session, *, entries: list[UniverseEntry], outcom
                 gap_type="universe_gap",
                 details=err,
                 reference_url="https://www.brvm.org/api/universe.csv",
+            )
+
+        if entries:
+            await resolve_gaps(
+                session,
+                source_domain=outcome.source_domain,
+                gap_type='universe_gap',
+                reference_url='https://www.brvm.org/api/universe.csv',
             )
 
         await finish_ingestion_run(

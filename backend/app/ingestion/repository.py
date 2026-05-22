@@ -5,7 +5,7 @@ from datetime import date, datetime, timezone
 from urllib.parse import urlparse
 from uuid import uuid4
 
-from sqlalchemy import insert, select, update
+from sqlalchemy import delete, insert, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -60,6 +60,60 @@ def _document_title_from_url(document_url: str, fallback: str) -> str:
     path = urlparse(document_url).path.rstrip('/')
     name = path.rsplit('/', 1)[-1] if path else ''
     return name or fallback
+
+
+def _dividend_event_keys(
+    *,
+    dividend_type: str,
+    ex_date: date | None,
+    payment_date: date | None,
+    declaration_date: date | None,
+    record_date: date | None,
+    dividend_per_share,
+    gross_amount_total,
+    currency: str,
+) -> set[tuple[object, ...]]:
+    keys: set[tuple[object, ...]] = {('dividend_type', dividend_type), ('currency', currency)}
+
+    for value in (ex_date, payment_date, declaration_date, record_date):
+        if value is not None:
+            keys.add(('date', value))
+
+    if dividend_per_share is not None:
+        keys.add(('dividend_per_share', dividend_per_share, currency))
+    if gross_amount_total is not None:
+        keys.add(('gross_amount_total', gross_amount_total, currency))
+
+    return keys
+
+
+def _dividend_event_matches(existing: Dividend, record: DividendRecord) -> bool:
+    if existing.company_symbol != record.company_symbol:
+        return False
+    if existing.fiscal_year != record.fiscal_year:
+        return False
+    if existing.dividend_type != record.dividend_type:
+        return False
+
+    date_pairs = (
+        (existing.ex_date, record.ex_date),
+        (existing.payment_date, record.payment_date),
+        (existing.declaration_date, record.declaration_date),
+        (existing.record_date, record.record_date),
+    )
+    for existing_value, record_value in date_pairs:
+        if existing_value is not None and record_value is not None and existing_value == record_value:
+            return True
+
+    monetary_pairs = (
+        (existing.dividend_per_share, record.dividend_per_share),
+        (existing.gross_amount_total, record.gross_amount_total),
+    )
+    for existing_value, record_value in monetary_pairs:
+        if existing_value is not None and record_value is not None and existing_value == record_value:
+            return True
+
+    return False
 
 
 async def _resolve_or_create_source_document(
@@ -556,15 +610,21 @@ async def upsert_dividends(session: AsyncSession, *, records: list[DividendRecor
         )
         source_document_id = source_document.id if source_document is not None else None
 
-        existing = await session.scalar(
-            select(Dividend).where(
-                Dividend.company_symbol == record.company_symbol,
-                Dividend.fiscal_year == record.fiscal_year,
-                Dividend.dividend_type == record.dividend_type,
-                Dividend.ex_date == record.ex_date,
-                Dividend.source_document_id == source_document_id,
-            )
+        candidate_query = select(Dividend).where(
+            Dividend.company_symbol == record.company_symbol,
+            Dividend.fiscal_year == record.fiscal_year,
+            Dividend.dividend_type == record.dividend_type,
         )
+        existing = None
+        for candidate in (await session.scalars(candidate_query.order_by(Dividend.updated_at.desc(), Dividend.created_at.desc(), Dividend.id.asc()))).all():
+            if _dividend_event_matches(candidate, record):
+                existing = candidate
+                break
+
+        resolved_source_document_id = source_document_id
+        if existing is not None and existing.source_document_id is not None:
+            resolved_source_document_id = existing.source_document_id
+
         payload = {
             'dividend_per_share': record.dividend_per_share,
             'gross_amount_total': record.gross_amount_total,
@@ -575,7 +635,7 @@ async def upsert_dividends(session: AsyncSession, *, records: list[DividendRecor
             'record_date': record.record_date,
             'payment_date': record.payment_date,
             'source_id': source.id,
-            'source_document_id': source_document_id,
+            'source_document_id': resolved_source_document_id,
             'quality_flag': record.quality_flag,
             'notes': record.notes,
         }
@@ -597,6 +657,80 @@ async def upsert_dividends(session: AsyncSession, *, records: list[DividendRecor
 
     await session.commit()
     return written
+
+
+async def resolve_gaps(
+    session: AsyncSession,
+    *,
+    source_domain: str,
+    gap_type: str,
+    company_symbol: str | None = None,
+    gap_year: int | None = None,
+    reference_url: str | None = None,
+) -> int:
+    source = await _get_source(session, source_domain)
+
+    query = update(IngestionGap).where(
+        IngestionGap.source_id == source.id,
+        IngestionGap.status == 'open',
+        IngestionGap.gap_type == gap_type,
+    )
+    if company_symbol is None:
+        query = query.where(IngestionGap.company_symbol.is_(None))
+    else:
+        query = query.where(IngestionGap.company_symbol == company_symbol)
+    if gap_year is None:
+        query = query.where(IngestionGap.gap_year.is_(None))
+    else:
+        query = query.where(IngestionGap.gap_year == gap_year)
+    if reference_url is not None:
+        query = query.where(IngestionGap.reference_url == reference_url)
+
+    result = await session.execute(query.values(status='resolved', resolved_at=datetime.now(timezone.utc)))
+    await session.commit()
+    return int(result.rowcount or 0)
+
+
+async def dedupe_dividends(session: AsyncSession) -> int:
+    rows = await session.execute(
+        select(Dividend).order_by(
+            Dividend.company_symbol.asc(),
+            Dividend.fiscal_year.asc(),
+            Dividend.dividend_type.asc(),
+            Dividend.created_at.asc(),
+            Dividend.id.asc(),
+        )
+    )
+    dividends = list(rows.scalars().all())
+
+    grouped: dict[tuple[object, ...], list[Dividend]] = {}
+    for dividend in dividends:
+        key = (
+            dividend.company_symbol,
+            dividend.fiscal_year,
+            dividend.dividend_type,
+            dividend.currency,
+            dividend.declaration_date,
+            dividend.ex_date,
+            dividend.record_date,
+            dividend.payment_date,
+            dividend.dividend_per_share,
+            dividend.gross_amount_total,
+        )
+        grouped.setdefault(key, []).append(dividend)
+
+    victim_ids: list[str] = []
+    for records in grouped.values():
+        if len(records) <= 1:
+            continue
+        victim_ids.extend(record.id for record in records[1:])
+
+    if not victim_ids:
+        return 0
+
+    await session.execute(delete(Dividend).where(Dividend.id.in_(victim_ids)))
+    await session.commit()
+    return len(victim_ids)
 
 
 async def insert_market_prices(
@@ -673,12 +807,28 @@ async def insert_documents(
         existing = await session.scalar(
             select(SourceDocument).where(
                 SourceDocument.document_url == record.document_url,
-                SourceDocument.company_symbol == record.company_symbol,
-                SourceDocument.title == record.title,
                 SourceDocument.document_type == record.document_type,
+                SourceDocument.company_symbol == record.company_symbol,
             )
         )
         if existing is not None:
+            updates = {}
+            if record.title and existing.title != record.title:
+                updates['title'] = record.title
+            if record.document_date is not None and existing.document_date != record.document_date:
+                updates['document_date'] = record.document_date
+            if record.discovered_from_url and existing.discovered_from_url != record.discovered_from_url:
+                updates['discovered_from_url'] = record.discovered_from_url
+            if record.mime_type and existing.mime_type != record.mime_type:
+                updates['mime_type'] = record.mime_type
+            if existing.classification != record.classification:
+                updates['classification'] = record.classification
+            if existing.source_confidence != record.confidence:
+                updates['source_confidence'] = record.confidence
+
+            if updates:
+                _apply_updates(existing, updates)
+                inserted += 1
             continue
 
         session.add(

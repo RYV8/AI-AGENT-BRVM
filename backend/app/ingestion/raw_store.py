@@ -27,6 +27,11 @@ class RawPayloadStore:
         key = self._cache_key(request_url, request_method=request_method, request_body=request_body)
         return self.cache_path / f"{key}.json"
 
+    def _payload_folder_candidates(self, source: SourceConfig, now: datetime) -> list[Path]:
+        primary = self.payload_path / source.domain / now.strftime("%Y") / now.strftime("%m") / now.strftime("%d")
+        fallback = self.root_path / 'payloads_fallback' / source.domain / now.strftime("%Y") / now.strftime("%m") / now.strftime("%d")
+        return [primary, fallback]
+
     def lookup(self, request_url: str, *, request_method: str = 'GET', request_body: bytes | str = b'') -> dict[str, Any] | None:
         cache_file = self._url_cache_file(request_url, request_method=request_method, request_body=request_body)
         if not cache_file.exists():
@@ -56,13 +61,27 @@ class RawPayloadStore:
     ) -> dict[str, Any]:
         digest = hashlib.sha256(fetch_result.body).hexdigest()
         now = datetime.now(timezone.utc)
-        folder = self.payload_path / source.domain / now.strftime("%Y") / now.strftime("%m") / now.strftime("%d")
-        folder.mkdir(parents=True, exist_ok=True)
 
-        payload_file = folder / f"{digest}.bin"
-        is_duplicate = payload_file.exists()
-        if not is_duplicate:
-            payload_file.write_bytes(fetch_result.body)
+        payload_file: Path | None = None
+        is_duplicate = False
+        last_error: PermissionError | None = None
+        for folder in self._payload_folder_candidates(source, now):
+            try:
+                folder.mkdir(parents=True, exist_ok=True)
+                candidate = folder / f"{digest}.bin"
+                is_duplicate = candidate.exists()
+                if not is_duplicate:
+                    candidate.write_bytes(fetch_result.body)
+                payload_file = candidate
+                break
+            except PermissionError as error:
+                last_error = error
+                continue
+
+        if payload_file is None:
+            if last_error is not None:
+                raise last_error
+            raise PermissionError('Unable to persist payload artifact')
 
         metadata = {
             "request_url": fetch_result.request_url,

@@ -61,10 +61,31 @@ class KnowledgeService:
             language=payload.language,
         )
 
-    async def ingest_document(self, session: AsyncSession, payload: DocumentIngestRequest) -> dict[str, int | str]:
+    async def ingest_document(
+        self,
+        session: AsyncSession,
+        payload: DocumentIngestRequest,
+        *,
+        replace_existing_chunks: bool = False,
+    ) -> dict[str, int | str]:
         chunks = self._chunk_payload(payload)
         if not chunks:
-            return {"chunks": 0, "embeddings": 0, "model": self.embedding_service.model_name}
+            if replace_existing_chunks and payload.source_document_id is not None:
+                await insert_document_chunks(
+                    session,
+                    source_document_id=payload.source_document_id,
+                    company_symbol=payload.company_symbol,
+                    source_domain=payload.source_domain,
+                    doc_year=payload.document_date.year if payload.document_date else None,
+                    doc_type=payload.doc_type,
+                    document_date=payload.document_date,
+                    document_checksum=payload.document_checksum,
+                    source_confidence=payload.source_confidence,
+                    chunks=[],
+                    metadata=payload.metadata,
+                    replace_existing_chunks=True,
+                )
+            return {"chunks": 0, "embeddings": 0, "model": self.embedding_service.embedding_model_name}
 
         doc_year = payload.document_date.year if payload.document_date else None
         rows = await insert_document_chunks(
@@ -79,11 +100,12 @@ class KnowledgeService:
             source_confidence=payload.source_confidence,
             chunks=chunks,
             metadata=payload.metadata,
+            replace_existing_chunks=replace_existing_chunks,
         )
 
         embeddings_written = await upsert_chunk_embeddings(
             session,
-            embedding_model=self.embedding_service.model_name,
+            embedding_model=self.embedding_service.embedding_model_name,
             vectors_by_chunk_id={
                 row.id: self.embedding_service.embed_text(row.chunk_text)
                 for row in rows
@@ -93,7 +115,7 @@ class KnowledgeService:
         return {
             "chunks": len(rows),
             "embeddings": embeddings_written,
-            "model": self.embedding_service.model_name,
+            "model": self.embedding_service.embedding_model_name,
         }
 
     async def search_cited(

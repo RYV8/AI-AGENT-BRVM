@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 from datetime import date
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import CitationRecord, DocumentChunk, DocumentEmbedding
@@ -23,8 +23,16 @@ async def insert_document_chunks(
     source_confidence: float,
     chunks: list[ChunkRecord],
     metadata: dict | None = None,
+    replace_existing_chunks: bool = False,
 ) -> list[DocumentChunk]:
     rows: list[DocumentChunk] = []
+    if source_document_id is not None and replace_existing_chunks:
+        # Citations are derived from chunks; clear them first so the chunk purge
+        # does not fail on the foreign key from citation_records.chunk_id.
+        await session.execute(delete(CitationRecord).where(CitationRecord.source_document_id == source_document_id))
+        await session.execute(delete(DocumentChunk).where(DocumentChunk.source_document_id == source_document_id))
+        await session.flush()
+
     existing_rows = list(
         (
             await session.scalars(
@@ -193,6 +201,34 @@ async def get_embedding_for_chunk(
             DocumentEmbedding.embedding_model == embedding_model,
         )
     )
+
+
+async def list_embeddings_for_chunks(
+    session: AsyncSession,
+    *,
+    chunk_ids: list[str],
+    embedding_model: str,
+) -> dict[str, list[float]]:
+    if not chunk_ids:
+        return {}
+
+    vectors_by_chunk_id: dict[str, list[float]] = {}
+    unique_chunk_ids = list(dict.fromkeys(chunk_ids))
+    batch_size = 16
+
+    for offset in range(0, len(unique_chunk_ids), batch_size):
+        batch_ids = unique_chunk_ids[offset : offset + batch_size]
+        rows = await session.execute(
+            select(DocumentEmbedding.chunk_id, DocumentEmbedding.embedding_vector).where(
+                DocumentEmbedding.chunk_id.in_(batch_ids),
+                DocumentEmbedding.embedding_model == embedding_model,
+            )
+        )
+        for chunk_id, embedding_vector in rows.all():
+            if isinstance(embedding_vector, list):
+                vectors_by_chunk_id[chunk_id] = [float(item) for item in embedding_vector]
+
+    return vectors_by_chunk_id
 
 
 async def record_citation(

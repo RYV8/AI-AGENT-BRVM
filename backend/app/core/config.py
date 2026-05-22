@@ -202,6 +202,8 @@ class Settings(BaseSettings):
     realtime_poll_interval_minutes: int = 5
     realtime_llm_profile: str = "route_short"
     realtime_explain_enabled: bool = True
+    document_refresh_enabled: bool = True
+    document_refresh_interval_minutes: int = 60
     admin_api_secret: str = "brvm-admin"
     service_api_secret: str = "change-me-service"
     app_session_cookie_name: str = "brvm_session"
@@ -326,7 +328,7 @@ class Settings(BaseSettings):
     openai_compat_api_key: SecretStr | None = None
     openai_compat_min_output_tokens: int = 16
     openai_compat_timeout_seconds: int = 60
-    local_embedding_model: str = "BAAI/bge-m3"
+    local_embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
     local_embedding_backend: str = Field(
         default="auto",
         validation_alias=AliasChoices(

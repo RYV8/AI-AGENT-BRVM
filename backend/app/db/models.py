@@ -591,6 +591,21 @@ class UserPreference(TimestampMixin, Base):
     style: Mapped[str] = mapped_column(String(32), nullable=False, default="concis")
 
 
+class InvestorProfileAssessment(TimestampMixin, Base):
+    __tablename__ = "investor_profile_assessments"
+    __table_args__ = (
+        UniqueConstraint("user_profile_id", name="uq_investor_profile_assessments_profile"),
+        Index("ix_investor_profile_assessments_profile_updated", "user_profile_id", "updated_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_profile_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("user_profiles.id", ondelete="CASCADE"), nullable=False
+    )
+    assessment_json: Mapped[dict] = mapped_column(JSON, nullable=False)
+    completed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
 class WhatsAppAccount(TimestampMixin, Base):
     __tablename__ = "whatsapp_accounts"
     __table_args__ = (
@@ -814,7 +829,7 @@ class DocumentEmbedding(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     chunk_id: Mapped[str] = mapped_column(String(36), ForeignKey("document_chunks.id", ondelete="CASCADE"), nullable=False)
-    embedding_model: Mapped[str] = mapped_column(String(128), nullable=False, default="BAAI/bge-m3")
+    embedding_model: Mapped[str] = mapped_column(String(128), nullable=False, default="sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
     embedding_dim: Mapped[int] = mapped_column(Integer, nullable=False, default=EMBEDDING_DIM)
     embedding_vector: Mapped[list[float] | dict] = mapped_column(_embedding_column_type(), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())

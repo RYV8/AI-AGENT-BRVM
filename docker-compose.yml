@@ -44,6 +44,11 @@ services:
       RAW_STORAGE_PATH: /workspace/storage/raw
       MARKET_SCHEDULE_PATH: /workspace/backend/app/core/market_calendar.json
       EXTERNAL_CONFIGURATION_PATH: /workspace/Configuration.txt
+      APP_PUBLIC_BASE_URL: ${APP_PUBLIC_BASE_URL:-}
+      AUTH_TRUSTED_ORIGINS: ${AUTH_TRUSTED_ORIGINS:-}
+      AUTH_PASSWORD_RESET_REDIRECT_URL: ${AUTH_PASSWORD_RESET_REDIRECT_URL:-}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
       OPENAI_COMPAT_BASE_URL: ${OPENAI_COMPAT_BASE_URL:-}
       OPENAI_COMPAT_API_KEY: ${OPENAI_COMPAT_API_KEY:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
@@ -56,6 +61,8 @@ services:
       - "8000:8000"
     volumes:
       - ./backend:/workspace/backend
+      - ./frontend:/workspace/frontend
+      - ./scripts:/workspace/scripts
       - ./storage:/workspace/storage
       - ../Configuration.txt:/workspace/Configuration.txt:ro
     depends_on:
@@ -93,6 +100,8 @@ services:
     command: python -m app.tasks.scheduler
     volumes:
       - ./backend:/workspace/backend
+      - ./frontend:/workspace/frontend
+      - ./scripts:/workspace/scripts
       - ./storage:/workspace/storage
       - ../Configuration.txt:/workspace/Configuration.txt:ro
     depends_on:

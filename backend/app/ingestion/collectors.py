@@ -722,9 +722,10 @@ class DocumentCollector:
         document_url: str,
         parser_name: str,
         outcome: IngestionOutcome,
+        force_refresh: bool = False,
     ) -> dict[str, str] | None:
         source = get_source(source_domain)
-        cached = self.raw_store.lookup(document_url)
+        cached = None if force_refresh else self.raw_store.lookup(document_url)
         if cached:
             outcome.artifacts.append(cached)
             return cached
@@ -799,12 +800,13 @@ class DocumentCollector:
         source_domain: str,
         document: DocumentRecord,
         outcome: IngestionOutcome,
+        force_refresh: bool = False,
     ) -> DocumentRecord:
         if source_domain != 'richbourse.com' or '/common/actualite/details/' not in document.document_url:
             return document
 
         source = get_source(source_domain)
-        cached = self.raw_store.lookup(document.document_url)
+        cached = None if force_refresh else self.raw_store.lookup(document.document_url)
         if cached:
             outcome.artifacts.append(cached)
             content_type = cached.get('content_type') or ''
@@ -847,12 +849,13 @@ class DocumentCollector:
         source_domain: str,
         document: DocumentRecord,
         outcome: IngestionOutcome,
+        force_refresh: bool = False,
     ) -> list[DocumentRecord]:
         if source_domain != 'emitteurs' or document.mime_type == 'application/pdf':
             return [document]
 
         source = get_source(source_domain)
-        cached = self.raw_store.lookup(document.document_url)
+        cached = None if force_refresh else self.raw_store.lookup(document.document_url)
         if cached:
             outcome.artifacts.append(cached)
             payload = self._load_cached_payload(cached)
@@ -910,6 +913,7 @@ class DocumentCollector:
         document: DocumentRecord,
         outcome: IngestionOutcome,
         company_symbol: str | None = None,
+        force_refresh: bool = False,
     ) -> list[DocumentRecord]:
         should_expand_bulletin = document.title.upper().startswith('BOC ')
         should_classify_issuer_pdf = company_symbol is not None and document.document_type == 'secondary_issuer_publication'
@@ -917,7 +921,7 @@ class DocumentCollector:
             return [document]
 
         cached_records = self._africabourse_bulletin_cache.get(document.document_url)
-        if cached_records is not None:
+        if cached_records is not None and not force_refresh:
             return cached_records or [document]
 
         metadata = await self._fetch_document_payload(
@@ -968,6 +972,7 @@ class DocumentCollector:
         documents: list[DocumentRecord],
         outcome: IngestionOutcome,
         company_symbol: str | None = None,
+        force_refresh: bool = False,
     ) -> list[DocumentRecord]:
         resolved: list[DocumentRecord] = []
         seen_documents: set[tuple[str, str, str | None, str | None]] = set()
@@ -979,6 +984,7 @@ class DocumentCollector:
                         source_domain=source_domain,
                         document=document,
                         outcome=outcome,
+                        force_refresh=force_refresh,
                     )
                 ]
             elif source_domain == 'africabourse.com':
@@ -987,12 +993,14 @@ class DocumentCollector:
                     document=document,
                     outcome=outcome,
                     company_symbol=company_symbol,
+                    force_refresh=force_refresh,
                 )
             elif source_domain == 'emitteurs':
                 candidates = await self._resolve_issuer_document(
                     source_domain=source_domain,
                     document=document,
                     outcome=outcome,
+                    force_refresh=force_refresh,
                 )
             else:
                 candidates = [document]
@@ -1014,6 +1022,7 @@ class DocumentCollector:
         document_type: str,
         target_year: int | None = None,
         anchor_dates: set[date] | None = None,
+        force_refresh: bool = False,
     ) -> tuple[list[DocumentRecord], IngestionOutcome]:
         source = get_source(source_domain)
         outcome = IngestionOutcome(source_domain=source.domain, run_type='document_discovery')
@@ -1026,7 +1035,7 @@ class DocumentCollector:
 
         bulletin_post_filter = source.domain == 'africabourse.com' and 'bulletins-officiels-de-la-cote' in index_url
 
-        cached = self.raw_store.lookup(request_url, request_method=request_method, request_body=request_body)
+        cached = None if force_refresh else self.raw_store.lookup(request_url, request_method=request_method, request_body=request_body)
         if cached:
             payload = self._load_cached_payload(cached)
             documents = self._parse_documents(
@@ -1063,6 +1072,7 @@ class DocumentCollector:
                 documents=documents,
                 outcome=outcome,
                 company_symbol=company_symbol,
+                force_refresh=force_refresh,
             )
             if bulletin_post_filter:
                 documents = _filter_documents_by_target_year(documents, target_year, anchor_dates=anchor_dates)
@@ -1136,6 +1146,7 @@ class DocumentCollector:
             documents=documents,
             outcome=outcome,
             company_symbol=company_symbol,
+            force_refresh=force_refresh,
         )
         if bulletin_post_filter:
             documents = _filter_documents_by_target_year(documents, target_year, anchor_dates=anchor_dates)

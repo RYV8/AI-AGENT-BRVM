@@ -1,8 +1,9 @@
-FROM node:22-alpine
+FROM mcr.microsoft.com/playwright:v1.41.2-jammy
 
 WORKDIR /workspace/frontend
+ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 
-COPY package.json ./
+COPY package.json package-lock.json ./
 RUN npm install
 
 COPY . .
