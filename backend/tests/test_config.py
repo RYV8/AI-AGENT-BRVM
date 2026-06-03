@@ -42,6 +42,20 @@ def test_supabase_urls_override_default_database_settings(tmp_path: Path):
     assert settings.alembic_database_url == 'postgresql+psycopg://postgres:pwd@db.project.supabase.co:5432/postgres?sslmode=require'
 
 
+def test_supabase_direct_url_overrides_default_alembic_setting(tmp_path: Path):
+    settings = Settings(
+        database_url=DEFAULT_DATABASE_URL,
+        alembic_database_url='postgresql+psycopg://brvm:brvm@postgres:5432/brvm',
+        supabase_database_url='postgresql://postgres.project:pwd@aws-0-eu-west-3.pooler.supabase.com:6543/postgres?sslmode=require',
+        supabase_direct_url='postgresql://postgres:pwd@db.project.supabase.co:5432/postgres?sslmode=require',
+        external_configuration_path=str(tmp_path / "missing_Configuration.txt"),
+        market_schedule_path=str(tmp_path / "missing_market_calendar.json"),
+    )
+
+    assert settings.database_url == 'postgresql+asyncpg://postgres.project:pwd@aws-0-eu-west-3.pooler.supabase.com:6543/postgres?ssl=require'
+    assert settings.alembic_database_url == 'postgresql+psycopg://postgres:pwd@db.project.supabase.co:5432/postgres?sslmode=require'
+
+
 def test_generic_postgresql_urls_are_normalized_for_sqlalchemy(tmp_path: Path):
     settings = Settings(
         database_url='postgresql://user:pwd@db.example.com:5432/brvm?sslmode=require',

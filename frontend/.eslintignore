@@ -1,0 +1,8 @@
+node_modules
+.next
+.next-codex
+playwright-report
+playwright-ui
+coverage
+test-results
+tsconfig.tsbuildinfo

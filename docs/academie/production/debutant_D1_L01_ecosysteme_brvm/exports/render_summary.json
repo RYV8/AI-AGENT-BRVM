@@ -1,0 +1,15 @@
+{
+  "final_video": "/home/romaric/Documents/Project_Bourse_Agent/brvm_project/docs/academie/production/debutant_D1_L01_ecosysteme_brvm/exports/debutant_D1_L01_ecosysteme_brvm_v2.mp4",
+  "silent_video": "/home/romaric/Documents/Project_Bourse_Agent/brvm_project/docs/academie/production/debutant_D1_L01_ecosysteme_brvm/exports/debutant_D1_L01_ecosysteme_brvm_sora_silent_v2.mp4",
+  "thumbnail": "/home/romaric/Documents/Project_Bourse_Agent/brvm_project/docs/academie/production/debutant_D1_L01_ecosysteme_brvm/exports/debutant_D1_L01_ecosysteme_brvm_thumbnail.png",
+  "subtitles_draft": "/home/romaric/Documents/Project_Bourse_Agent/brvm_project/docs/academie/production/debutant_D1_L01_ecosysteme_brvm/subtitles/fr.srt",
+  "audio_seconds": 436.944,
+  "animation_version": "v2_explainer_animated_cards",
+  "sora_clips_integrated": [
+    "/home/romaric/Documents/Project_Bourse_Agent/brvm_project/docs/academie/production/debutant_D1_L01_ecosysteme_brvm/video_clips/01_intro_circuit.mp4",
+    "/home/romaric/Documents/Project_Bourse_Agent/brvm_project/docs/academie/production/debutant_D1_L01_ecosysteme_brvm/video_clips/02_transmission_sgi.mp4",
+    "/home/romaric/Documents/Project_Bourse_Agent/brvm_project/docs/academie/production/debutant_D1_L01_ecosysteme_brvm/video_clips/03_marche_organise.mp4",
+    "/home/romaric/Documents/Project_Bourse_Agent/brvm_project/docs/academie/production/debutant_D1_L01_ecosysteme_brvm/video_clips/04_finalisation_post_marche.mp4",
+    "/home/romaric/Documents/Project_Bourse_Agent/brvm_project/docs/academie/production/debutant_D1_L01_ecosysteme_brvm/video_clips/05_conclusion_schema.mp4"
+  ]
+}

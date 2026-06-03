@@ -1,0 +1,8 @@
+{
+  "/page": "app/page.js",
+  "/academie/page": "app/academie/page.js",
+  "/app/academie/page": "app/app/academie/page.js",
+  "/app/academie/[courseSlug]/page": "app/app/academie/[courseSlug]/page.js",
+  "/app/academie/supports/[supportSlug]/page": "app/app/academie/supports/[supportSlug]/page.js",
+  "/app/academie/[courseSlug]/[lessonSlug]/page": "app/app/academie/[courseSlug]/[lessonSlug]/page.js"
+}

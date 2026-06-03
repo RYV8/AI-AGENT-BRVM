@@ -1,0 +1,49 @@
+{
+  "generated_at": "2026-05-07T12:43:46+00:00",
+  "seed_root": "/home/romaric/Documents/Project_Bourse_Agent/brvm_project/storage/raw/normalized/official_seed",
+  "output_dir": "storage/analytics/training/qa_traces_dense5_check",
+  "retrieval_mode": "local_cached_lexical",
+  "examples_loaded": 109,
+  "symbols_loaded": [
+    "BOAN",
+    "NSBC",
+    "ONTC",
+    "PALC",
+    "SDSC"
+  ],
+  "chunk_cache_sizes": {
+    "BOAN": 2603,
+    "NSBC": 736,
+    "ONTC": 714,
+    "PALC": 1406,
+    "SDSC": 3
+  },
+  "examples_by_symbol": {
+    "BOAN": 32,
+    "NSBC": 25,
+    "ONTC": 13,
+    "PALC": 17,
+    "SDSC": 22
+  },
+  "examples_by_seed_type": {
+    "dividends": 7,
+    "financial_periods": 12,
+    "financial_statement_lines": 90
+  },
+  "rows_total": 109,
+  "rows_validated": 57,
+  "rows_needs_review": 52,
+  "validation_rate": 0.522936,
+  "split_counts": {
+    "val": 16,
+    "train": 83,
+    "test": 10
+  },
+  "validation_counts": {
+    "validated": 57,
+    "needs_review": 52
+  },
+  "train_rows": 46,
+  "val_rows": 8,
+  "test_rows": 3
+}

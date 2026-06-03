@@ -1,0 +1,36 @@
+{
+  "generated_at": "2026-05-07T10:55:12+00:00",
+  "seed_root": "/home/romaric/Documents/Project_Bourse_Agent/brvm_project/storage/raw/normalized/official_seed",
+  "output_dir": "storage/analytics/training/qa_traces_bicc_check",
+  "retrieval_mode": "local_cached_lexical",
+  "examples_loaded": 26,
+  "symbols_loaded": [
+    "BICC"
+  ],
+  "chunk_cache_sizes": {
+    "BICC": 48
+  },
+  "examples_by_symbol": {
+    "BICC": 26
+  },
+  "examples_by_seed_type": {
+    "dividends": 2,
+    "financial_periods": 2,
+    "financial_statement_lines": 22
+  },
+  "rows_total": 26,
+  "rows_validated": 22,
+  "rows_needs_review": 4,
+  "validation_rate": 0.846154,
+  "split_counts": {
+    "train": 24,
+    "val": 2
+  },
+  "validation_counts": {
+    "needs_review": 4,
+    "validated": 22
+  },
+  "train_rows": 20,
+  "val_rows": 2,
+  "test_rows": 0
+}

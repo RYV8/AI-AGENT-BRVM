@@ -204,6 +204,8 @@ class Settings(BaseSettings):
     realtime_explain_enabled: bool = True
     document_refresh_enabled: bool = True
     document_refresh_interval_minutes: int = 60
+    price_refresh_interval_minutes: int = 1440
+    financial_refresh_interval_minutes: int = 1440
     admin_api_secret: str = "brvm-admin"
     service_api_secret: str = "change-me-service"
     app_session_cookie_name: str = "brvm_session"
@@ -430,13 +432,19 @@ class Settings(BaseSettings):
 
         database_source_url = self.database_url
         alembic_source_url = self.alembic_database_url
+        database_uses_default = self.database_url == DEFAULT_DATABASE_URL
+        alembic_uses_default = not alembic_source_url or alembic_source_url == DEFAULT_ALEMBIC_DATABASE_URL
 
-        if self.supabase_database_url and self.database_url == DEFAULT_DATABASE_URL:
+        if self.supabase_database_url and database_uses_default:
             database_source_url = self.supabase_database_url
             self.database_url = self.supabase_database_url
-        if self.supabase_direct_url and not alembic_source_url:
+
+        if self.supabase_direct_url and alembic_uses_default:
             alembic_source_url = self.supabase_direct_url
             self.alembic_database_url = self.supabase_direct_url
+        elif self.supabase_database_url and database_uses_default and alembic_uses_default:
+            alembic_source_url = self.supabase_database_url
+            self.alembic_database_url = self.supabase_database_url
 
         self.database_url = _normalize_database_url(database_source_url, async_mode=True)
 

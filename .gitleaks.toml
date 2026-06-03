@@ -1,0 +1,11 @@
+title = "brvm-project-gitleaks"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Example environment templates"
+paths = [
+  '''^\.env\.example$''',
+  '''^ops/environments/.*$''',
+]

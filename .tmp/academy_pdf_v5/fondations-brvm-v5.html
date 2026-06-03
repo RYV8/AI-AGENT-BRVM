@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fondations BRVM - Support de cours</title>
+<style>
+@page { size: A4; margin: 9mm 10mm 9mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { color: #162033; font-family: Arial, Helvetica, sans-serif; background: #fff; }
+.cover { min-height: 277mm; page-break-after: always; position: relative; overflow: hidden; background: #0d2f4d; color: white; }
+.cover:before { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, #0d2f4d 0%, #164b6c 54%, #1f7a67 100%); }
+.cover-grid { position: relative; z-index: 1; height: 100%; display: grid; grid-template-columns: 1fr .92fr; gap: 25px; padding: 38px 42px 32px; }
+.cover-copy { align-self: end; padding-bottom: 14px; }
+.kicker { color: #8be0c5; font-size: 10.5px; font-weight: 900; text-transform: uppercase; letter-spacing: .14em; }
+h1 { font-family: Georgia, 'Times New Roman', serif; font-size: 47px; line-height: 1.02; margin: 14px 0 12px; letter-spacing: 0; }
+.cover-copy p { font-size: 15.4px; line-height: 1.48; color: rgba(255,255,255,.93); margin: 0 0 17px; max-width: 600px; }
+.cover-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 23px; }
+.cover-meta div { border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); border-radius: 8px; padding: 10px 11px; }
+.cover-meta b { display: block; color: #8be0c5; font-size: 9.7px; text-transform: uppercase; letter-spacing: .12em; }
+.cover-meta span { display: block; margin-top: 5px; font-size: 14.4px; font-weight: 900; }
+.cover-agenda { margin-top: 24px; border-left: 4px solid #8be0c5; padding: 11px 0 11px 15px; background: rgba(255,255,255,.06); border-radius: 8px; }
+.cover-agenda b { display: block; color: #8be0c5; font-size: 10px; letter-spacing: .13em; text-transform: uppercase; margin-bottom: 7px; }
+.cover-agenda ul { margin: 0; padding-left: 17px; }
+.cover-agenda li { color: rgba(255,255,255,.9); font-size: 12px; line-height: 1.34; margin: 4px 0; }
+.cover-visual { align-self: center; display: grid; gap: 12px; transform: rotate(-1deg); }
+.cover-shot { background: white; border-radius: 9px; padding: 7px; box-shadow: 0 18px 38px rgba(0,0,0,.28); }
+.cover-shot img { width: 100%; display: block; border-radius: 5px; }
+.cover-shot.small { width: 88%; margin-left: auto; }
+main { padding: 0; }
+section.lesson, section.intro, section.case, section.synthesis { page-break-inside: auto; break-inside: auto; border-top: 1px solid #e8eef3; padding: 8px 0 10px; }
+section.intro:first-child { border-top: 0; }
+.header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 9px; padding-bottom: 7px; border-bottom: 2px solid #e5edf3; }
+.module { background: #0f3b63; color: white; border-radius: 999px; padding: 6px 10px; font-size: 9.8px; font-weight: 900; white-space: nowrap; }
+.smallcap { color: #657384; font-weight: 900; font-size: 10px; text-transform: uppercase; letter-spacing: .1em; text-align: right; }
+h2 { font-family: Georgia, 'Times New Roman', serif; font-size: 23px; line-height: 1.1; color: #12223a; margin: 0 0 7px; letter-spacing: 0; }
+h3 { margin: 0 0 5px; color: #174066; font-size: 11.2px; text-transform: uppercase; letter-spacing: .06em; }
+h4 { margin: 0 0 5px; color: #12223a; font-size: 11.5px; }
+p { font-size: 10.9px; line-height: 1.38; margin: 0 0 6px; }
+ul, ol { margin: 0; padding-left: 17px; }
+li { font-size: 10.65px; line-height: 1.32; margin: 3px 0; }
+.lead { font-size: 12px; line-height: 1.45; color: #29384d; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.card, .note, .teacher, .warn, .answer, .method { border-radius: 8px; padding: 7px 9px; page-break-inside: avoid; break-inside: avoid; }
+.card { border: 1px solid #dfe8ef; background: #fbfcfe; }
+.note { border-left: 4px solid #0f3b63; background: #f4f8fb; }
+.teacher { border-left: 4px solid #1f8a70; background: #f4fbf8; }
+.warn { border-left: 4px solid #df9d27; background: #fff8e8; }
+.answer { border-left: 4px solid #3454d1; background: #f2f5ff; }
+.method { border: 1px solid #cfe5dc; background: #f6fbf9; }
+.card strong, .note strong, .teacher strong, .warn strong, .answer strong { color: #12223a; }
+.table { width: 100%; border-collapse: collapse; margin: 7px 0; page-break-inside: avoid; break-inside: avoid; }
+.table td, .table th { border-bottom: 1px solid #e3ebf1; padding: 5px 6px; font-size: 10px; line-height: 1.23; vertical-align: top; }
+.table th { background: #eef2f6; color: #174066; text-align: left; font-size: 9.4px; text-transform: uppercase; letter-spacing: .05em; }
+.figure { margin: 6px 0 5px; border: 1px solid #dce8ee; border-radius: 8px; overflow: hidden; background: white; page-break-inside: avoid; break-inside: avoid; }
+.figure img { display: block; width: 100%; height: auto; }
+.figure.slim img { max-height: 90mm; object-fit: contain; }
+.caption { font-size: 8.8px; line-height: 1.25; color: #5e6a79; padding: 5px 7px; border-top: 1px solid #e6edf3; background: #fbfcfe; }
+.figure-guide { display: grid; grid-template-columns: 1.1fr .9fr; gap: 9px; align-items: start; margin: 6px 0 7px; page-break-inside: avoid; break-inside: avoid; }
+.figure-guide .figure { margin: 0; }
+.read-box { border: 1px solid #cfe5dc; background: #f6fbf9; border-radius: 8px; padding: 7px 8px; }
+.read-box li { margin: 4px 0; }
+.quote { font-family: Georgia, 'Times New Roman', serif; font-size: 13.1px; line-height: 1.34; color: #173252; border-left: 4px solid #1f8a70; padding: 7px 0 7px 12px; margin: 7px 0; }
+.flow { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin: 7px 0; page-break-inside: avoid; break-inside: avoid; }
+.flow span { background: #eef7f4; color: #174066; border: 1px solid #baded2; padding: 7px 8px; border-radius: 7px; font-size: 10.2px; font-weight: 900; }
+.flow i { width: 20px; height: 2px; background: #1f8a70; position: relative; display: inline-block; }
+.flow i:after { content: ''; position: absolute; right: -1px; top: -4px; border-left: 7px solid #1f8a70; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.step-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 7px 0; }
+.step { border: 1px solid #dfe8ef; background: #fbfcfe; border-radius: 8px; padding: 7px; }
+.step b { display: inline-flex; width: 19px; height: 19px; border-radius: 50%; align-items: center; justify-content: center; background: #0f3b63; color: white; font-size: 10px; margin-bottom: 5px; }
+.step p { font-size: 10.25px; line-height: 1.31; margin: 0; }
+.check { list-style: none; padding: 0; margin: 6px 0 0; }
+.check li { position: relative; padding: 5px 7px 5px 27px; margin: 3px 0; background: #fbfcfe; border: 1px solid #dfe8ef; border-radius: 7px; }
+.check li:before { content: '✓'; position: absolute; left: 8px; top: 6px; width: 15px; height: 15px; border-radius: 50%; background: #1f8a70; color: white; text-align: center; line-height: 15px; font-weight: 900; font-size: 9px; }
+.source { color: #5f6c7a; font-size: 8.8px; line-height: 1.28; }
+.compact p { margin-bottom: 4px; }
+.break { page-break-before: always; break-before: page; }
+</style>
+</head>
+<body>
+<section class="cover">
+  <div class="cover-grid">
+    <div class="cover-copy">
+      <div class="kicker">Académie BRVM · Niveau débutant</div>
+      <h1>Fondations BRVM</h1>
+      <p>Un support de cours construit comme une vraie séance de formation: on lit des documents BRVM et SONATEL réels, on explique chaque indice, puis on apprend à écrire une décision prudente.</p>
+      <div class="cover-meta">
+        <div><b>Niveau</b><span>Débutant</span></div>
+        <div><b>Format</b><span>Cours + atelier</span></div>
+        <div><b>Objectif</b><span>Premier ordre préparé</span></div>
+      </div>
+      <div class="cover-agenda"><b>Ce que vous allez apprendre</b><ul><li>Comprendre le circuit SGI, BRVM, DC/BR avant de transmettre un ordre.</li><li>Lire le Bulletin Officiel de la Cote sans se limiter au prix.</li><li>Relier cotation, volume, carnet, résultat net et dividende.</li><li>Identifier les erreurs qui font acheter trop vite ou trop gros.</li><li>Rédiger une décision d’investissement simple, prudente et vérifiable.</li></ul></div>
+    </div>
+    <div class="cover-visual">
+      <div class="cover-shot"><img src="images/boc_snts_cotation_focus.png" alt="Extrait de cotation SONATEL"></div>
+      <div class="cover-shot small"><img src="images/boc_carnet_snts_focus.png" alt="Extrait de carnet SONATEL"></div>
+    </div>
+  </div>
+</section>
+
+<main>
+<section class="intro">
+  <div class="header"><div class="module">Mode d'emploi</div><div class="smallcap">Fondations BRVM · Support de cours</div></div>
+  <h2>Le but n’est pas d’acheter vite, mais de comprendre correctement</h2>
+  <p class="lead">Un débutant sérieux ne cherche pas d’abord “la meilleure action”. Il apprend à lire une information de marché, à reconnaître ce qu’elle prouve, ce qu’elle ne prouve pas encore, et la source suivante à consulter. C’est ce réflexe qui transforme une curiosité boursière en méthode d’investisseur.</p>
+  <div class="grid2">
+    <div class="teacher"><strong>La posture attendue.</strong><p>À la fin de ce cours, vous devez pouvoir prendre une valeur BRVM, lire sa ligne de cotation, regarder son carnet, retrouver ses résultats, puis écrire une décision simple: achat préparé, attente, ou rejet. Les trois réponses peuvent être bonnes si elles sont justifiées.</p></div>
+    <div class="warn"><strong>Le raccourci dangereux.</strong><p>Le piège classique consiste à voir un rendement élevé ou une hausse de prix, puis à conclure immédiatement que l’action est intéressante. Une cotation est un indice. Elle n’est pas une preuve complète.</p></div>
+  </div>
+  <table class="table"><tr><th>Leçon</th><th>Question centrale</th><th>Document réel utilisé</th></tr><tr><td>1. Écosystème BRVM</td><td>Qui fait quoi entre l’investisseur, la SGI, la BRVM et le DC/BR ?</td><td>Organisation de marché et BOC.</td></tr><tr><td>2. Bulletin Officiel de la Cote</td><td>Comment lire le climat d’une séance avant de regarder une action ?</td><td>BOC du 13 mai 2026.</td></tr><tr><td>3. Ligne de cotation</td><td>Comment lire prix, variation, volume, valeur échangée et rendement ?</td><td>Ligne SONATEL dans le BOC.</td></tr><tr><td>4. Entreprise et dividende</td><td>Comment relier rendement, résultat net, cash et dividende ?</td><td>Rapport annuel et états financiers SONATEL 2024.</td></tr><tr><td>5. Liquidité et ordre</td><td>Comment préparer un ordre limite sans surpayer l’exécution ?</td><td>Carnet achat/vente SONATEL dans le BOC.</td></tr></table>
+  <p class="source">Sources pédagogiques: BRVM, Bulletin Officiel de la Cote, séance du 13 mai 2026; Groupe Sonatel, Rapport annuel 2024; Groupe Sonatel, états financiers et résultats 2024 publiés par Sonatel et la BRVM. Les exemples servent à l’apprentissage et ne constituent pas un conseil d’investissement.</p>
+</section>
+
+<section class="lesson">
+  <div class="header"><div class="module">Leçon 1</div><div class="smallcap">Comprendre l'écosystème BRVM</div></div>
+  <h2>Une transaction boursière est un circuit organisé</h2>
+  <p>Quand un apprenant dit “je veux acheter une action”, il imagine souvent une opération directe: je clique, j’obtiens le titre. Sur un marché organisé, ce n’est pas exactement cela. Votre ordre passe par une chaîne d’acteurs. Chacun a un rôle précis, et si vous confondez ces rôles, vous risquez d’attendre de la mauvaise personne une réponse qu’elle ne peut pas donner.</p>
+  <div class="flow"><span>Vous formulez l’ordre</span><i></i><span>La SGI le reçoit</span><i></i><span>La BRVM organise la confrontation</span><i></i><span>Le marché exécute si les conditions existent</span><i></i><span>Le DC/BR assure le règlement-livraison</span></div>
+  <div class="grid3">
+    <div class="card"><h3>Investisseur</h3><p>Vous décidez du titre, de la quantité, du prix limite et de la raison d’achat. La qualité de l’ordre commence donc avant la transmission.</p></div>
+    <div class="card"><h3>SGI</h3><p>La Société de Gestion et d’Intermédiation reçoit vos instructions, vérifie les aspects pratiques, transmet l’ordre et vous remet les documents de suivi.</p></div>
+    <div class="card"><h3>BRVM et DC/BR</h3><p>La BRVM organise le marché et publie les informations. Le DC/BR intervient dans la conservation des titres et le règlement-livraison après exécution.</p></div>
+  </div>
+  <div class="teacher"><strong>Comment je l’expliquerais en salle.</strong> Une SGI n’est pas une machine à garantir le prix que vous espérez. Elle transmet un ordre dans un marché où il faut un vendeur en face de votre achat. Si votre prix est trop bas, vous pouvez ne pas être servi. Si votre ordre est sans limite ou mal calibré, vous pouvez être servi dans de mauvaises conditions.</div>
+  <table class="table"><tr><th>Erreur de débutant</th><th>Ce que l’étudiant croit</th><th>Correction pédagogique</th></tr><tr><td>Envoyer un ordre sans prix limite.</td><td>“Le marché prendra le bon prix.”</td><td>Écrire le prix maximum acceptable avant transmission.</td></tr><tr><td>Demander à la SGI de décider à sa place.</td><td>“L’intermédiaire sait forcément mieux.”</td><td>Demander des explications, mais garder une décision personnelle documentée.</td></tr><tr><td>Oublier les frais et la liquidité.</td><td>“Le rendement affiché suffira.”</td><td>Calculer le coût total et vérifier si le carnet permet d’entrer et sortir correctement.</td></tr></table>
+</section>
+
+<section class="lesson break">
+  <div class="header"><div class="module">Leçon 2</div><div class="smallcap">Lire le Bulletin Officiel de la Cote</div></div>
+  <h2>Le BOC donne d’abord le climat de la séance</h2>
+  <p class="lead">Avant de choisir une valeur, commencez par comprendre la séance. C’est une discipline simple, mais elle change beaucoup de choses: vous évitez de prendre un mouvement isolé pour une tendance générale et vous apprenez à distinguer un marché animé d’un marché qui bouge avec peu d’échanges.</p>
+  <div class="figure slim"><img src="images/boc_indices_annotes.png" alt="Bulletin Officiel de la Cote annoté"><div class="caption">BRVM, Bulletin Officiel de la Cote, séance du 13 mai 2026. Les repères montrent l’ordre de lecture: indices, volumes, valeurs échangées, puis titres en hausse ou en baisse.</div></div>
+  <div class="step-grid">
+    <div class="step"><b>1</b><p><strong>Indice.</strong> Il donne la température générale. Une hausse de l’indice ne signifie pas que toutes les actions montent.</p></div>
+    <div class="step"><b>2</b><p><strong>Volume.</strong> Il montre combien de titres ont changé de main. Sans volume, le mouvement est moins convaincant.</p></div>
+    <div class="step"><b>3</b><p><strong>Valeur échangée.</strong> Elle traduit le poids financier de la séance. Elle parle souvent mieux que le volume seul.</p></div>
+    <div class="step"><b>4</b><p><strong>Largeur du mouvement.</strong> Les hausses et baisses montrent si le marché est porté par beaucoup de titres ou seulement quelques valeurs.</p></div>
+  </div>
+  <div class="teacher"><strong>Lecture guidée.</strong> Je commence par la séance entière. Si l’indice progresse mais que les transactions sont faibles, je ne conclus pas que le marché est franchement solide. Si plusieurs secteurs montent avec de vraies valeurs échangées, le message est plus robuste. Cette étape ne donne pas encore une action à acheter; elle donne le contexte dans lequel vous allez lire la suite.</div>
+  <div class="warn"><strong>Erreur à éviter.</strong> Dire “la BRVM monte, donc j’achète une action”. Le BOC vous aide à poser des questions, pas à sauter directement à une décision.</div>
+  <div class="grid2 compact" style="margin-top:8px">
+    <div class="card"><h3>Application guidée</h3><p>Avant de choisir une valeur, écrivez une phrase sur la séance entière: l’indice donne le ton, les volumes indiquent l’intensité, et les hausses ou baisses montrent si le mouvement est large ou concentré.</p></div>
+    <div class="answer"><h3>Réponse attendue</h3><p>“La séance donne un contexte de marché, mais elle ne suffit pas à sélectionner une action. Je dois maintenant descendre vers une valeur précise, lire sa cotation, puis vérifier la liquidité et les chiffres de l’entreprise.”</p></div>
+  </div>
+</section>
+
+<section class="lesson break">
+  <div class="header"><div class="module">Leçon 3</div><div class="smallcap">Lire une ligne de cotation</div></div>
+  <h2>Une ligne de cotation doit être commentée, pas seulement regardée</h2>
+  <p>La ligne SONATEL du BOC donne plusieurs informations utiles: le cours, la variation, le volume, la valeur échangée, le dernier dividende utilisé dans le tableau, le rendement et d’autres indicateurs. Un débutant regarde souvent un seul élément. Un lecteur formé cherche au contraire à relier les éléments entre eux.</p>
+  <div class="figure-guide">
+    <div class="figure"><img src="images/boc_snts_cotation_focus.png" alt="Ligne de cotation SONATEL annotée"><div class="caption">Extrait BOC du 13 mai 2026: SONATEL SN. La ligne affiche notamment un cours de référence autour de 28 950 FCFA, une variation de +0,14 %, 5 261 titres échangés et 152 220 125 FCFA de valeur échangée.</div></div>
+    <div class="read-box"><h3>Lecture au tableau</h3><ol><li><strong>Prix.</strong> Le cours du jour décrit l’endroit où le marché a traité la valeur. Il ne dit pas encore si l’action est chère ou bon marché.</li><li><strong>Volume et valeur échangée.</strong> Les 5 261 titres et les 152,2 millions FCFA échangés donnent de la consistance à la séance.</li><li><strong>Rendement.</strong> Le rendement affiché attire l’œil, mais il dépend du dividende retenu et du prix utilisé.</li><li><strong>Prochaine vérification.</strong> Le carnet et les résultats doivent confirmer que l’idée est traitable et financièrement défendable.</li></ol></div>
+  </div>
+  <div class="grid3">
+    <div class="card"><h3>Ce que je vois</h3><p>Le titre a été traité, la variation est limitée et il existe un volume identifiable. C’est une information de séance, pas encore une conclusion d’investissement.</p></div>
+    <div class="card"><h3>Ce que je calcule</h3><p>La valeur échangée divisée par le volume donne un prix moyen d’exécution proche du niveau de cotation. Cela m’aide à vérifier la cohérence de la ligne.</p></div>
+    <div class="card"><h3>Ce que je vérifie</h3><p>Je regarde si le rendement affiché est cohérent avec le dernier dividende, puis je consulte les résultats et la décision de distribution.</p></div>
+  </div>
+  <div class="grid2">
+    <div class="warn"><strong>Commentaire faible.</strong><p>“SONATEL est stable et le rendement est intéressant, donc je peux acheter.” Cette phrase saute trop vite de l’observation à la décision.</p></div>
+    <div class="answer"><strong>Commentaire plus professionnel.</strong><p>“La séance montre un titre traité autour de 28 950 FCFA, avec une variation faible et une valeur échangée significative. Avant toute décision, je dois vérifier la profondeur du carnet, la soutenabilité du dividende et l’adéquation avec mon budget.”</p></div>
+  </div>
+</section>
+
+<section class="lesson">
+  <div class="header"><div class="module">Leçon 3 · Application</div><div class="smallcap">Passer du chiffre à la phrase</div></div>
+  <h2>La bonne méthode: observer, interpréter, vérifier</h2>
+  <p>Cette méthode paraît simple, mais elle évite beaucoup d’erreurs. Vous séparez le fait mesurable, le sens possible, puis le travail restant. Tant que ces trois lignes ne sont pas écrites, la décision n’est pas encore mûre.</p>
+  <table class="table"><tr><th>Étape</th><th>Question à se poser</th><th>Exemple appliqué à SONATEL</th></tr><tr><td>J’observe</td><td>Qu’est-ce que le document montre réellement ?</td><td>Le BOC indique un cours autour de 28 950 FCFA, +0,14 %, 5 261 titres échangés et 152,2 millions FCFA de transactions.</td></tr><tr><td>J’interprète</td><td>Qu’est-ce que cela suggère, sans exagérer ?</td><td>La séance n’est pas vide; le titre a été traité. Mais la variation faible ne suffit pas à parler d’opportunité.</td></tr><tr><td>Je vérifie</td><td>Quelle source doit confirmer ou nuancer ?</td><td>Carnet achat/vente, rapport annuel, résultat net, dividende annoncé, frais de la SGI et taille de position.</td></tr></table>
+  <div class="teacher"><strong>Conseil de formateur.</strong> Lorsque vous écrivez votre commentaire, remplacez “je pense que” par “le document montre que”. Cette phrase vous oblige à rester fidèle à la source. Ensuite seulement, vous pouvez écrire ce que cela vous fait envisager.</div>
+  <div class="grid2 compact">
+    <div class="card"><h3>Mini-exercice</h3><p>Écrivez une phrase d’observation sur SONATEL sans utiliser les mots “bonne action”, “mauvaise action” ou “opportunité”.</p></div>
+    <div class="answer"><h3>Réponse attendue</h3><p>“La ligne SONATEL du BOC présente une séance active, avec un cours proche de 28 950 FCFA, une variation faible et une valeur échangée identifiable.” Cette phrase reste descriptive et ne force pas encore la conclusion.</p></div>
+  </div>
+</section>
+
+<section class="lesson break">
+  <div class="header"><div class="module">Leçon 4</div><div class="smallcap">Lire l'entreprise derrière le ticker</div></div>
+  <h2>Le prix est visible, mais la qualité économique se vérifie ailleurs</h2>
+  <p>Une action n’est pas seulement un symbole dans un tableau. Derrière le ticker, il y a une entreprise qui vend, encaisse, investit, supporte des charges, paie des impôts et décide de distribuer ou non une partie du résultat. Pour SONATEL, le rapport annuel 2024 donne une base concrète de lecture.</p>
+  <div class="figure-guide">
+    <div class="figure"><img src="images/sonatel_chiffres_cles_annotes.png" alt="Chiffres clés SONATEL annotés"><div class="caption">Groupe Sonatel, Rapport annuel 2024. Les chiffres clés indiquent notamment 1 776,4 milliards FCFA de revenus consolidés, 839,2 milliards FCFA d’EBITDAAL, 300,5 milliards FCFA de CAPEX et 393,7 milliards FCFA de résultat net.</div></div>
+    <div class="read-box"><h3>Ce qu’un apprenant doit voir</h3><ol><li><strong>Revenus.</strong> La croissance du chiffre d’affaires montre que l’activité progresse, mais il faut chercher d’où vient cette progression.</li><li><strong>EBITDAAL.</strong> Il aide à observer la performance opérationnelle avant certains effets comptables et financiers.</li><li><strong>CAPEX.</strong> Les investissements sont essentiels dans les télécoms. Une croissance qui demande beaucoup de capital doit être comprise.</li><li><strong>Résultat net.</strong> C’est une base importante pour l’actionnaire, mais elle doit être rapprochée du cash et du dividende.</li></ol></div>
+  </div>
+  <div class="teacher"><strong>Explication en langage simple.</strong> Je ne lis pas ces chiffres pour applaudir l’entreprise. Je les lis pour poser de meilleures questions. Si les revenus progressent, je demande si la marge suit. Si le résultat progresse, je demande si le cash suit. Si le dividende augmente, je demande si l’entreprise conserve encore assez de ressources pour investir.</div>
+  <table class="table"><tr><th>Indicateur</th><th>Ce qu’il indique</th><th>Question de formateur</th></tr><tr><td>Revenus consolidés</td><td>Le volume d’activité généré par le groupe.</td><td>La croissance vient-elle du cœur d’activité ou d’un effet ponctuel ?</td></tr><tr><td>CAPEX</td><td>Les investissements nécessaires pour maintenir et développer le réseau.</td><td>L’entreprise investit-elle assez pour soutenir sa croissance future ?</td></tr><tr><td>Résultat net</td><td>Ce qui reste après charges, éléments financiers et impôts.</td><td>Ce résultat couvre-t-il confortablement la distribution envisagée ?</td></tr></table>
+</section>
+
+<section class="lesson">
+  <div class="header"><div class="module">Leçon 4 · Compte de résultat</div><div class="smallcap">Du chiffre d'affaires au résultat net</div></div>
+  <h2>Le compte de résultat raconte une descente progressive</h2>
+  <p>Beaucoup d’étudiants s’arrêtent au chiffre d’affaires. C’est une erreur. Le chiffre d’affaires dit combien l’entreprise a vendu; il ne dit pas encore combien elle a réellement gagné. Le compte de résultat permet de descendre marche après marche jusqu’au résultat net.</p>
+  <div class="figure-guide">
+    <div class="figure"><img src="images/sonatel_compte_resultat_annote.png" alt="Compte de résultat SONATEL annoté"><div class="caption">Groupe Sonatel, états financiers consolidés 2024. Le tableau montre le passage du chiffre d’affaires au résultat d’exploitation, puis au résultat net de l’ensemble consolidé.</div></div>
+    <div class="read-box"><h3>Lecture guidée</h3><ol><li><strong>Chiffre d’affaires.</strong> SONATEL passe de 1 620,7 à 1 776,4 milliards FCFA dans l’extrait consolidé.</li><li><strong>Résultat d’exploitation.</strong> Il montre ce que le cœur d’activité produit après les principales charges opérationnelles.</li><li><strong>Résultat financier et impôt.</strong> Ils rappellent qu’une entreprise ne garde pas tout ce qu’elle gagne opérationnellement.</li><li><strong>Résultat net.</strong> Le résultat net consolidé atteint 393,7 milliards FCFA dans l’extrait 2024.</li></ol></div>
+  </div>
+  <div class="quote">La question n’est pas seulement: “le chiffre d’affaires augmente-t-il ?” La vraie question est: “que reste-t-il après les charges, les investissements, la finance et l’impôt ?”</div>
+  <div class="grid2">
+    <div class="warn"><strong>Mauvaise lecture.</strong><p>“Le chiffre d’affaires augmente, donc l’action est forcément intéressante.” Cette lecture ignore les charges, la marge, l’endettement, l’impôt et le prix payé.</p></div>
+    <div class="answer"><strong>Lecture plus solide.</strong><p>“Les revenus progressent et le résultat net progresse aussi. Je dois maintenant vérifier si cette performance est durable, si le dividende reste couvert et si le prix de marché me laisse une marge de prudence.”</p></div>
+  </div>
+</section>
+
+<section class="lesson">
+  <div class="header"><div class="module">Leçon 4 · Dividende</div><div class="smallcap">Rendement, distribution et prudence</div></div>
+  <h2>Un dividende se comprend avec son origine</h2>
+  <p>Sur la BRVM, beaucoup d’investisseurs aiment les dividendes parce qu’ils donnent une impression de revenu concret. C’est légitime. Mais un rendement affiché ne doit jamais être lu seul. Il faut identifier le dividende utilisé, le résultat qui le finance, la date de paiement et la part que l’entreprise conserve.</p>
+  <div class="figure-guide">
+    <div class="figure"><img src="images/sonatel_dividende_annote.png" alt="Dividende SONATEL annoté"><div class="caption">Groupe Sonatel, affectation du résultat 2024. L’extrait indique un dividende brut de 1 839 FCFA par action, un dividende net de 1 655 FCFA après retenue à la source et un reliquat affecté aux réserves libres.</div></div>
+    <div class="read-box"><h3>Lecture guidée</h3><ol><li><strong>Montant brut.</strong> C’est le dividende avant retenue. Il sert à comprendre la politique de distribution.</li><li><strong>Montant net.</strong> C’est le montant plus parlant pour l’investisseur, car il se rapproche de ce qui sera reçu.</li><li><strong>Réserves.</strong> La partie conservée par l’entreprise compte aussi: elle finance la solidité future.</li><li><strong>Date.</strong> Le dividende appartient à un calendrier. Vérifier la date évite de comparer des informations de périodes différentes.</li></ol></div>
+  </div>
+  <div class="teacher"><strong>Point important.</strong> Dans le BOC utilisé pour la cotation, la ligne de rendement renvoie à un dividende net de 1 655 FCFA et une date de mai 2025. Le même bulletin mentionne aussi un avis de paiement de dividende de 1 740 FCFA net au 26 mai 2026. Ce décalage est pédagogique: il montre qu’un rendement affiché doit toujours être rattaché à la bonne source et à la bonne date.</div>
+  <table class="table"><tr><th>Question</th><th>Pourquoi elle compte</th><th>Réponse attendue</th></tr><tr><td>Quel dividende est utilisé ?</td><td>Deux montants peuvent correspondre à deux exercices ou annonces différentes.</td><td>Identifier brut, net, date et source.</td></tr><tr><td>Le dividende est-il couvert ?</td><td>Un dividende non soutenable peut être réduit plus tard.</td><td>Comparer dividende, résultat net, cash et réserves.</td></tr><tr><td>Le rendement suffit-il ?</td><td>Un rendement élevé peut venir d’un prix bas causé par une inquiétude du marché.</td><td>Lire rendement avec qualité de l’entreprise et risque.</td></tr></table>
+</section>
+
+<section class="lesson break">
+  <div class="header"><div class="module">Leçon 5</div><div class="smallcap">Liquidité, carnet et ordre limite</div></div>
+  <h2>Le carnet transforme l’idée d’achat en contrainte d’exécution</h2>
+  <p>Une entreprise peut être solide et pourtant difficile à traiter au bon prix si le carnet est mince. C’est pourquoi un ordre ne se prépare pas uniquement avec une opinion sur l’entreprise. Il se prépare avec le prix, la quantité, le carnet visible, les frais et le niveau de patience que vous acceptez.</p>
+  <div class="figure-guide">
+    <div class="figure"><img src="images/boc_carnet_snts_focus.png" alt="Carnet achat vente SONATEL annoté"><div class="caption">Extrait BOC: carnet achat/vente SONATEL. La ligne visible montre un meilleur achat à 28 910 FCFA et un meilleur vendeur à 28 950 FCFA, avec de petites quantités affichées dans l’extrait.</div></div>
+    <div class="read-box"><h3>Lecture guidée</h3><ol><li><strong>Prix acheteur.</strong> C’est le prix auquel un acheteur visible est prêt à acheter.</li><li><strong>Prix vendeur.</strong> C’est le prix auquel un vendeur visible est prêt à vendre.</li><li><strong>Spread.</strong> L’écart entre les deux prix donne un premier coût implicite d’exécution.</li><li><strong>Quantité visible.</strong> Si votre ordre dépasse fortement les quantités visibles, l’exécution peut se faire à plusieurs prix ou ne pas se faire.</li></ol></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Exemple chiffré simple</h3><p>Si le meilleur achat est à 28 910 FCFA et le meilleur vendeur à 28 950 FCFA, l’écart visible est de 40 FCFA par action. Ce n’est pas seulement un détail: sur une quantité importante, l’écart et les frais réduisent le rendement réel.</p></div>
+    <div class="warn"><h3>Erreur fréquente</h3><p>Voir un dernier cours à 28 950 FCFA et croire que toute quantité peut être achetée exactement à ce prix. Le carnet vous rappelle que le prix dépend aussi des quantités disponibles.</p></div>
+  </div>
+  <table class="table"><tr><th>Situation du carnet</th><th>Réaction prudente</th><th>Pourquoi</th></tr><tr><td>Carnet large et actif</td><td>Utiliser un ordre limite raisonnable et vérifier les frais.</td><td>La probabilité d’exécution propre est meilleure, sans être garantie.</td></tr><tr><td>Carnet étroit</td><td>Réduire la quantité, fractionner ou attendre.</td><td>Un ordre trop gros peut dégrader le prix obtenu.</td></tr><tr><td>Carnet difficile à lire</td><td>Demander une explication à la SGI et observer plusieurs séances.</td><td>Ne pas comprendre l’exécution est déjà un risque.</td></tr></table>
+</section>
+
+<section class="lesson">
+  <div class="header"><div class="module">Leçon 5 · Préparation</div><div class="smallcap">Avant et après l'ordre</div></div>
+  <h2>Un ordre bien préparé est souvent un ordre plus calme</h2>
+  <p>Le moment de passer l’ordre ne doit pas être un moment d’improvisation. Avant d’envoyer quoi que ce soit, vous devez pouvoir expliquer le titre, la quantité, le prix limite, les frais, le scénario de suivi et la raison pour laquelle vous acceptez d’attendre si l’ordre n’est pas exécuté.</p>
+  <div class="grid2 compact">
+    <div class="method"><h3>Avant l’ordre</h3><ul><li>Titre exact et symbole vérifiés.</li><li>Cotation lue: prix, variation, volume, valeur échangée.</li><li>Carnet observé: meilleur achat, meilleur vendeur, quantités visibles.</li><li>Prix limite écrit avant transmission.</li><li>Frais estimés avec la SGI.</li><li>Raison d’achat formulée en deux ou trois phrases.</li></ul></div>
+    <div class="method"><h3>Après l’ordre</h3><ul><li>Avis d’opéré vérifié.</li><li>Prix, quantité, frais et date notés.</li><li>Carnet de suivi mis à jour.</li><li>Prochaine revue fixée: publication, dividende, seuil de prix, changement de thèse.</li><li>Décision relue sans juger uniquement la séance du lendemain.</li></ul></div>
+  </div>
+  <div class="teacher"><strong>Phrase à écrire avant l’ordre.</strong> “J’achète cette valeur pour telle raison, avec tel horizon, pour telle part de mon budget, à un prix maximum de X FCFA, et je reverrai ma décision lorsque tel événement se produira.” Si vous n’arrivez pas à compléter cette phrase, l’ordre est probablement prématuré.</div>
+</section>
+
+<section class="case break">
+  <div class="header"><div class="module">Cas pratique corrigé</div><div class="smallcap">SONATEL de la cotation à la décision</div></div>
+  <h2>Construire une décision défendable, étape par étape</h2>
+  <p>Le cas pratique ne répond pas à la question “faut-il acheter SONATEL ?”. Il montre comment raisonner. L’objectif est de produire une décision que vous pourrez relire plus tard et comprendre, même si le marché a bougé entre-temps.</p>
+  <table class="table"><tr><th>Étape</th><th>Travail effectué</th><th>Conclusion pédagogique</th></tr><tr><td>1. Contexte de séance</td><td>Je lis les indices, les volumes et la valeur échangée du BOC.</td><td>Je sais si la valeur est lue dans une séance active ou faible.</td></tr><tr><td>2. Ligne SONATEL</td><td>Je relève cours, variation, volume, valeur échangée et rendement.</td><td>La ligne donne des indices de marché, pas une recommandation.</td></tr><tr><td>3. Carnet</td><td>Je regarde meilleur achat, meilleur vendeur, spread et quantités visibles.</td><td>Je sais si mon ordre risque de surpayer ou de ne pas être exécuté.</td></tr><tr><td>4. Entreprise</td><td>Je lis revenus, résultat net, CAPEX et dividende.</td><td>Je relie le rendement à une capacité économique réelle.</td></tr><tr><td>5. Profil</td><td>Je vérifie budget, horizon, tolérance au risque et taille de position.</td><td>Une bonne valeur peut être une mauvaise décision si elle est mal dimensionnée.</td></tr></table>
+  <div class="grid2">
+    <div class="warn"><strong>Décision fragile.</strong><p>“SONATEL est connue et paie un dividende, donc j’achète maintenant.” Cette décision utilise la notoriété comme preuve. Elle ne dit rien du prix limite, de la liquidité, du rendement réel après frais, ni de la taille de position.</p></div>
+    <div class="answer"><strong>Décision corrigée.</strong><p>“SONATEL présente une activité solide dans les documents 2024 et un dividende documenté. La séance étudiée montre une cotation active, mais je limite mon ordre, je vérifie les frais et je commence avec une taille modeste. Si le carnet devient trop mince ou si le prix dépasse ma limite, j’attends.”</p></div>
+  </div>
+  <div class="teacher"><strong>Ce que l’étudiant doit comprendre.</strong> La décision corrigée n’est pas plus compliquée pour faire sérieux. Elle est meilleure parce qu’elle relie le marché, l’entreprise et la situation personnelle. Elle prévoit aussi le cas où l’ordre ne doit pas être exécuté.</div>
+</section>
+
+<section class="synthesis">
+  <div class="header"><div class="module">Glossaire</div><div class="smallcap">Les mots techniques utiles</div></div>
+  <h2>Un terme technique doit aider à décider</h2>
+  <div class="grid2">
+    <table class="table"><tr><th>Terme</th><th>Explication pratique</th></tr><tr><td>BRVM</td><td>Marché financier régional où sont cotées les valeurs de l’espace UEMOA.</td></tr><tr><td>SGI</td><td>Intermédiaire agréé qui reçoit et transmet vos ordres de bourse.</td></tr><tr><td>DC/BR</td><td>Structure chargée notamment de la conservation des titres et du règlement-livraison.</td></tr><tr><td>BOC</td><td>Bulletin Officiel de la Cote; document de référence pour lire la séance.</td></tr><tr><td>Cotation</td><td>Ensemble des informations de marché: prix, variation, volume, rendement, carnet.</td></tr><tr><td>Volume</td><td>Nombre de titres échangés pendant la séance.</td></tr></table>
+    <table class="table"><tr><th>Terme</th><th>Explication pratique</th></tr><tr><td>Valeur échangée</td><td>Montant total traité en FCFA; utile pour mesurer le poids réel des échanges.</td></tr><tr><td>Spread</td><td>Écart entre meilleur prix acheteur et meilleur prix vendeur.</td></tr><tr><td>Résultat net</td><td>Ce qui reste après charges, éléments financiers et impôts.</td></tr><tr><td>Dividende</td><td>Part du résultat distribuée aux actionnaires, si elle est décidée.</td></tr><tr><td>Liquidité</td><td>Facilité à acheter ou vendre sans trop déplacer le prix.</td></tr><tr><td>Ordre limite</td><td>Ordre qui fixe un prix maximum à l’achat ou minimum à la vente.</td></tr></table>
+  </div>
+  <div class="grid3 compact">
+    <div class="warn"><strong>Erreur 1.</strong><p>Confondre un prix en hausse avec une bonne décision.</p></div>
+    <div class="warn"><strong>Erreur 2.</strong><p>Acheter un rendement sans vérifier le dividende et le résultat.</p></div>
+    <div class="warn"><strong>Erreur 3.</strong><p>Ignorer la liquidité parce que l’entreprise est connue.</p></div>
+  </div>
+</section>
+
+<section class="synthesis break">
+  <div class="header"><div class="module">Validation</div><div class="smallcap">Checklist et exercices corrigés</div></div>
+  <h2>Vous validez ce cours quand vous pouvez refaire la méthode seul</h2>
+  <p>Ne validez pas ce cours parce que vous avez lu les pages. Validez-le parce que vous pouvez ouvrir un BOC récent, choisir une valeur, commenter sa cotation, regarder son carnet, retrouver un document financier et écrire une décision prudente.</p>
+  <div class="grid2">
+    <ul class="check"><li>Je sais expliquer le rôle de la SGI, de la BRVM et du DC/BR.</li><li>Je sais lire la séance avant de juger une action isolée.</li><li>Je sais commenter prix, variation, volume et valeur échangée.</li><li>Je sais distinguer rendement affiché et dividende réellement documenté.</li><li>Je sais regarder le carnet avant de préparer un ordre.</li></ul>
+    <ul class="check"><li>Je sais relier résultat net, cash, CAPEX et dividende.</li><li>Je sais fixer un prix limite avant transmission.</li><li>Je sais écrire une décision d’achat, d’attente ou de rejet.</li><li>Je sais repérer une conclusion trop rapide.</li><li>Je sais demander de l’aide à ma SGI sans lui déléguer ma réflexion.</li></ul>
+  </div>
+  <div class="grid2 compact" style="margin-top:8px">
+    <div class="card"><h3>Exercice 1</h3><p>Choisissez une valeur dans un BOC récent. Relevez cours, variation, volume, valeur échangée, rendement, meilleur achat et meilleur vendeur. Écrivez trois lignes: j’observe, j’interprète, je vérifie.</p></div>
+    <div class="answer"><h3>Corrigé attendu</h3><p>La réponse doit rester descriptive au départ, puis prudente. Elle doit citer la source, ne pas recommander trop vite, et finir par une vérification: carnet, rapport annuel, résultat, dividende, frais et taille de position.</p></div>
+  </div>
+  <div class="grid2 compact" style="margin-top:8px">
+    <div class="card"><h3>Exercice 2</h3><p>Retrouvez le dernier rapport ou communiqué financier de la même société. Relevez chiffre d’affaires, résultat net, dividende et un élément de risque. Expliquez ce qui semble solide et ce qui reste à vérifier.</p></div>
+    <div class="answer"><h3>Corrigé attendu</h3><p>Une bonne réponse ne se contente pas de recopier les chiffres. Elle explique le lien: activité, profit, capacité de distribution, besoin d’investissement et risque de marché. Elle peut conclure “j’attends” si les informations ne suffisent pas.</p></div>
+  </div>
+  <div class="grid2 compact" style="margin-top:8px">
+    <div class="method"><h3>Auto-évaluation rapide</h3><p>Avant de passer au cours suivant, choisissez une valeur que vous ne connaissez pas bien. Si vous pouvez expliquer la séance, la cotation, le carnet, le dividende et votre prix limite sans regarder ce support, vous avez acquis la méthode.</p></div>
+    <div class="answer"><h3>Exemple de réponse complète</h3><p>“J’observe une cotation active, mais je ne conclus pas encore. Je vérifie le carnet pour connaître le prix réellement accessible, puis je lis le dernier résultat et le dividende. Si mon prix limite n’est pas respecté ou si la taille devient trop importante pour mon budget, j’attends.”</p></div>
+  </div>
+  <div class="quote">Une bonne décision boursière n’est pas toujours un achat. Parfois, la meilleure preuve de progrès est de savoir écrire: “je comprends mieux, mais je n’ai pas encore assez d’éléments pour agir.”</div>
+  <p class="source"><strong>Sources utilisées:</strong> BRVM, Bulletin Officiel de la Cote, séance du 13 mai 2026. Groupe Sonatel, Rapport annuel 2024. Groupe Sonatel, résultats financiers 2024 et états financiers publiés sur brvm.org. Les exemples sont pédagogiques et ne constituent pas un conseil d’investissement.</p>
+</section>
+</main>
+</body>
+</html>

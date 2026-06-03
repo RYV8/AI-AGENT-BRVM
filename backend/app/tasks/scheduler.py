@@ -17,7 +17,7 @@ settings = get_settings()
 configure_logging(settings.log_level)
 logger = get_logger(__name__)
 ROOT = Path(__file__).resolve().parents[3]
-DOCUMENT_REFRESH_SCRIPT = ROOT / "scripts" / "run_document_refresh.py"
+INCREMENTAL_UPDATE_SCRIPT = ROOT / "scripts" / "run_incremental_update.py"
 
 
 def _document_refresh_due(last_refresh_at: datetime | None, *, interval_minutes: int) -> bool:
@@ -28,20 +28,56 @@ def _document_refresh_due(last_refresh_at: datetime | None, *, interval_minutes:
     return datetime.now(timezone.utc) - last_refresh_at >= timedelta(minutes=interval_minutes)
 
 
-async def _run_document_refresh(updated_after: datetime, *, embedding_backend: str) -> dict[str, object]:
+def _parse_json_output(output: str) -> dict[str, object] | None:
+    stripped = output.strip()
+    if not stripped:
+        return None
+    try:
+        parsed = json.loads(stripped)
+    except json.JSONDecodeError:
+        parsed = None
+    if isinstance(parsed, dict):
+        return parsed
+
+    lines = stripped.splitlines()
+    for idx in range(len(lines) - 1, -1, -1):
+        if not lines[idx].lstrip().startswith("{"):
+            continue
+        candidate = "\n".join(lines[idx:])
+        try:
+            parsed = json.loads(candidate)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(parsed, dict):
+            return parsed
+    return None
+
+
+async def _run_incremental_update(
+    updated_after: datetime,
+    *,
+    embedding_backend: str,
+    include_prices: bool,
+    include_financials: bool,
+) -> dict[str, object]:
     command = [
         sys.executable,
-        str(DOCUMENT_REFRESH_SCRIPT),
-        '--updated-after',
+        str(INCREMENTAL_UPDATE_SCRIPT),
+        "--updated-after",
         updated_after.isoformat(),
-        '--embedding-backend',
+        "--embedding-backend",
         embedding_backend,
     ]
+    if not include_prices:
+        command.append("--skip-prices")
+    if not include_financials:
+        command.append("--skip-financials")
 
     def _execute() -> dict[str, object]:
         completed = subprocess.run(command, check=True, capture_output=True, text=True)
         output = completed.stdout.strip()
-        return json.loads(output) if output else {'stdout': '', 'stderr': completed.stderr.strip()}
+        parsed = _parse_json_output(output)
+        return parsed if parsed is not None else {"stdout": output, "stderr": completed.stderr.strip()}
 
     return await asyncio.to_thread(_execute)
 
@@ -59,6 +95,8 @@ async def main() -> None:
         document_refresh_minutes=settings.document_refresh_interval_minutes,
     )
     last_document_refresh_at: datetime | None = None
+    last_price_refresh_at: datetime | None = None
+    last_financial_refresh_at: datetime | None = None
     while True:
         try:
             async with session_factory() as session:
@@ -76,14 +114,33 @@ async def main() -> None:
                     last_document_refresh_at
                     or datetime.now(timezone.utc) - timedelta(minutes=max(1, settings.document_refresh_interval_minutes))
                 )
-                refresh_result = await _run_document_refresh(
+                include_prices = _document_refresh_due(
+                    last_price_refresh_at,
+                    interval_minutes=settings.price_refresh_interval_minutes,
+                )
+                include_financials = _document_refresh_due(
+                    last_financial_refresh_at,
+                    interval_minutes=settings.financial_refresh_interval_minutes,
+                )
+                refresh_result = await _run_incremental_update(
                     updated_after,
                     embedding_backend=settings.local_embedding_backend,
+                    include_prices=include_prices,
+                    include_financials=include_financials,
                 )
-                logger.info("scheduler_document_refresh_tick", **refresh_result)
+                logger.info(
+                    "scheduler_incremental_update_tick",
+                    include_prices=include_prices,
+                    include_financials=include_financials,
+                    **refresh_result,
+                )
                 last_document_refresh_at = datetime.now(timezone.utc)
+                if include_prices:
+                    last_price_refresh_at = last_document_refresh_at
+                if include_financials:
+                    last_financial_refresh_at = last_document_refresh_at
         except Exception as exc:
-            logger.exception("scheduler_document_refresh_failed", error=str(exc))
+            logger.exception("scheduler_incremental_update_failed", error=str(exc))
 
         await asyncio.sleep(max(60, settings.realtime_poll_interval_minutes * 60))
 

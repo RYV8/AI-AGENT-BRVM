@@ -51,8 +51,8 @@ def test_ready_endpoint_reports_checks(monkeypatch):
 
 
 def test_ready_endpoint_skips_supabase_when_unconfigured_locally(monkeypatch):
-    monkeypatch.delenv("SUPABASE_URL", raising=False)
-    monkeypatch.delenv("SUPABASE_ANON_KEY", raising=False)
+    monkeypatch.setenv("SUPABASE_URL", "")
+    monkeypatch.setenv("SUPABASE_ANON_KEY", "")
     monkeypatch.setattr(health_routes, "_probe_database", _ok_probe)
     monkeypatch.setattr(health_routes, "_probe_redis", _ok_probe)
     monkeypatch.setattr(health_routes, "_probe_whatsapp_provider", _ok_whatsapp)

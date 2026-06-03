@@ -1,0 +1,126 @@
+{
+  "node": {
+    "0ebe5a9afcb5b6eadafa550da0164b2193a74be0": {
+      "workers": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22%2Fhome%2Fromaric%2FDocuments%2FProject_Bourse_Agent%2Fbrvm_project%2Ffrontend%2Fsrc%2Fapp%2Fapp%2Facademie%2Factions.ts%22%2C%5B%22updateLessonAction%22%2C%22updateCourseAction%22%2C%22createResourceAction%22%2C%22deleteCourseAction%22%2C%22createTrackAction%22%2C%22markLessonInProgressAction%22%2C%22updateTrackAction%22%2C%22deleteLessonAction%22%2C%22updateResourceAction%22%2C%22createCourseAction%22%2C%22createLessonAction%22%2C%22completeLessonAction%22%2C%22seedAcademyAdminAction%22%2C%22deleteTrackAction%22%2C%22deleteResourceAction%22%5D%5D%5D&__client_imported__=!"
+      },
+      "layer": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "rsc"
+      }
+    },
+    "152eb64e38225ebce4613e234831ca731357b6bb": {
+      "workers": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22%2Fhome%2Fromaric%2FDocuments%2FProject_Bourse_Agent%2Fbrvm_project%2Ffrontend%2Fsrc%2Fapp%2Fapp%2Facademie%2Factions.ts%22%2C%5B%22updateLessonAction%22%2C%22updateCourseAction%22%2C%22createResourceAction%22%2C%22deleteCourseAction%22%2C%22createTrackAction%22%2C%22markLessonInProgressAction%22%2C%22updateTrackAction%22%2C%22deleteLessonAction%22%2C%22updateResourceAction%22%2C%22createCourseAction%22%2C%22createLessonAction%22%2C%22completeLessonAction%22%2C%22seedAcademyAdminAction%22%2C%22deleteTrackAction%22%2C%22deleteResourceAction%22%5D%5D%5D&__client_imported__=!"
+      },
+      "layer": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "rsc"
+      }
+    },
+    "17384e10882acba14dadd2370f367831494cc06c": {
+      "workers": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22%2Fhome%2Fromaric%2FDocuments%2FProject_Bourse_Agent%2Fbrvm_project%2Ffrontend%2Fsrc%2Fapp%2Fapp%2Facademie%2Factions.ts%22%2C%5B%22updateLessonAction%22%2C%22updateCourseAction%22%2C%22createResourceAction%22%2C%22deleteCourseAction%22%2C%22createTrackAction%22%2C%22markLessonInProgressAction%22%2C%22updateTrackAction%22%2C%22deleteLessonAction%22%2C%22updateResourceAction%22%2C%22createCourseAction%22%2C%22createLessonAction%22%2C%22completeLessonAction%22%2C%22seedAcademyAdminAction%22%2C%22deleteTrackAction%22%2C%22deleteResourceAction%22%5D%5D%5D&__client_imported__=!"
+      },
+      "layer": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "rsc"
+      }
+    },
+    "17870281e1d27293ca5c0d7798cb631d98aed8c5": {
+      "workers": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22%2Fhome%2Fromaric%2FDocuments%2FProject_Bourse_Agent%2Fbrvm_project%2Ffrontend%2Fsrc%2Fapp%2Fapp%2Facademie%2Factions.ts%22%2C%5B%22updateLessonAction%22%2C%22updateCourseAction%22%2C%22createResourceAction%22%2C%22deleteCourseAction%22%2C%22createTrackAction%22%2C%22markLessonInProgressAction%22%2C%22updateTrackAction%22%2C%22deleteLessonAction%22%2C%22updateResourceAction%22%2C%22createCourseAction%22%2C%22createLessonAction%22%2C%22completeLessonAction%22%2C%22seedAcademyAdminAction%22%2C%22deleteTrackAction%22%2C%22deleteResourceAction%22%5D%5D%5D&__client_imported__=!"
+      },
+      "layer": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "rsc"
+      }
+    },
+    "20e38058b3d2593673342b85b0778946fd2f373a": {
+      "workers": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22%2Fhome%2Fromaric%2FDocuments%2FProject_Bourse_Agent%2Fbrvm_project%2Ffrontend%2Fsrc%2Fapp%2Fapp%2Facademie%2Factions.ts%22%2C%5B%22updateLessonAction%22%2C%22updateCourseAction%22%2C%22createResourceAction%22%2C%22deleteCourseAction%22%2C%22createTrackAction%22%2C%22markLessonInProgressAction%22%2C%22updateTrackAction%22%2C%22deleteLessonAction%22%2C%22updateResourceAction%22%2C%22createCourseAction%22%2C%22createLessonAction%22%2C%22completeLessonAction%22%2C%22seedAcademyAdminAction%22%2C%22deleteTrackAction%22%2C%22deleteResourceAction%22%5D%5D%5D&__client_imported__=!"
+      },
+      "layer": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "rsc"
+      }
+    },
+    "2ca11c6c33d207ce9429db7d4d3b6db48f2ecc7a": {
+      "workers": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22%2Fhome%2Fromaric%2FDocuments%2FProject_Bourse_Agent%2Fbrvm_project%2Ffrontend%2Fsrc%2Fapp%2Fapp%2Facademie%2Factions.ts%22%2C%5B%22updateLessonAction%22%2C%22updateCourseAction%22%2C%22createResourceAction%22%2C%22deleteCourseAction%22%2C%22createTrackAction%22%2C%22markLessonInProgressAction%22%2C%22updateTrackAction%22%2C%22deleteLessonAction%22%2C%22updateResourceAction%22%2C%22createCourseAction%22%2C%22createLessonAction%22%2C%22completeLessonAction%22%2C%22seedAcademyAdminAction%22%2C%22deleteTrackAction%22%2C%22deleteResourceAction%22%5D%5D%5D&__client_imported__=!"
+      },
+      "layer": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "rsc"
+      }
+    },
+    "48679107b846781b9ce62897efef79cb808ab80a": {
+      "workers": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22%2Fhome%2Fromaric%2FDocuments%2FProject_Bourse_Agent%2Fbrvm_project%2Ffrontend%2Fsrc%2Fapp%2Fapp%2Facademie%2Factions.ts%22%2C%5B%22updateLessonAction%22%2C%22updateCourseAction%22%2C%22createResourceAction%22%2C%22deleteCourseAction%22%2C%22createTrackAction%22%2C%22markLessonInProgressAction%22%2C%22updateTrackAction%22%2C%22deleteLessonAction%22%2C%22updateResourceAction%22%2C%22createCourseAction%22%2C%22createLessonAction%22%2C%22completeLessonAction%22%2C%22seedAcademyAdminAction%22%2C%22deleteTrackAction%22%2C%22deleteResourceAction%22%5D%5D%5D&__client_imported__=!"
+      },
+      "layer": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "rsc"
+      }
+    },
+    "4afe4b2b9f6b0a2e3c5c03c6ec352a1e3c16e1e6": {
+      "workers": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22%2Fhome%2Fromaric%2FDocuments%2FProject_Bourse_Agent%2Fbrvm_project%2Ffrontend%2Fsrc%2Fapp%2Fapp%2Facademie%2Factions.ts%22%2C%5B%22updateLessonAction%22%2C%22updateCourseAction%22%2C%22createResourceAction%22%2C%22deleteCourseAction%22%2C%22createTrackAction%22%2C%22markLessonInProgressAction%22%2C%22updateTrackAction%22%2C%22deleteLessonAction%22%2C%22updateResourceAction%22%2C%22createCourseAction%22%2C%22createLessonAction%22%2C%22completeLessonAction%22%2C%22seedAcademyAdminAction%22%2C%22deleteTrackAction%22%2C%22deleteResourceAction%22%5D%5D%5D&__client_imported__=!"
+      },
+      "layer": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "rsc"
+      }
+    },
+    "68a6f26a691c901ba6f76e8a23fff0da87600dc7": {
+      "workers": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22%2Fhome%2Fromaric%2FDocuments%2FProject_Bourse_Agent%2Fbrvm_project%2Ffrontend%2Fsrc%2Fapp%2Fapp%2Facademie%2Factions.ts%22%2C%5B%22updateLessonAction%22%2C%22updateCourseAction%22%2C%22createResourceAction%22%2C%22deleteCourseAction%22%2C%22createTrackAction%22%2C%22markLessonInProgressAction%22%2C%22updateTrackAction%22%2C%22deleteLessonAction%22%2C%22updateResourceAction%22%2C%22createCourseAction%22%2C%22createLessonAction%22%2C%22completeLessonAction%22%2C%22seedAcademyAdminAction%22%2C%22deleteTrackAction%22%2C%22deleteResourceAction%22%5D%5D%5D&__client_imported__=!"
+      },
+      "layer": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "rsc"
+      }
+    },
+    "81cce32f5803ddb53502613cfbb827df0f328000": {
+      "workers": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22%2Fhome%2Fromaric%2FDocuments%2FProject_Bourse_Agent%2Fbrvm_project%2Ffrontend%2Fsrc%2Fapp%2Fapp%2Facademie%2Factions.ts%22%2C%5B%22updateLessonAction%22%2C%22updateCourseAction%22%2C%22createResourceAction%22%2C%22deleteCourseAction%22%2C%22createTrackAction%22%2C%22markLessonInProgressAction%22%2C%22updateTrackAction%22%2C%22deleteLessonAction%22%2C%22updateResourceAction%22%2C%22createCourseAction%22%2C%22createLessonAction%22%2C%22completeLessonAction%22%2C%22seedAcademyAdminAction%22%2C%22deleteTrackAction%22%2C%22deleteResourceAction%22%5D%5D%5D&__client_imported__=!"
+      },
+      "layer": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "rsc"
+      }
+    },
+    "9215129d3ed52370ff1b67b7480e18baaa414071": {
+      "workers": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22%2Fhome%2Fromaric%2FDocuments%2FProject_Bourse_Agent%2Fbrvm_project%2Ffrontend%2Fsrc%2Fapp%2Fapp%2Facademie%2Factions.ts%22%2C%5B%22updateLessonAction%22%2C%22updateCourseAction%22%2C%22createResourceAction%22%2C%22deleteCourseAction%22%2C%22createTrackAction%22%2C%22markLessonInProgressAction%22%2C%22updateTrackAction%22%2C%22deleteLessonAction%22%2C%22updateResourceAction%22%2C%22createCourseAction%22%2C%22createLessonAction%22%2C%22completeLessonAction%22%2C%22seedAcademyAdminAction%22%2C%22deleteTrackAction%22%2C%22deleteResourceAction%22%5D%5D%5D&__client_imported__=!"
+      },
+      "layer": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "rsc"
+      }
+    },
+    "9a856e53c2eecb2cae4b048b4a6bec28ede985ee": {
+      "workers": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22%2Fhome%2Fromaric%2FDocuments%2FProject_Bourse_Agent%2Fbrvm_project%2Ffrontend%2Fsrc%2Fapp%2Fapp%2Facademie%2Factions.ts%22%2C%5B%22updateLessonAction%22%2C%22updateCourseAction%22%2C%22createResourceAction%22%2C%22deleteCourseAction%22%2C%22createTrackAction%22%2C%22markLessonInProgressAction%22%2C%22updateTrackAction%22%2C%22deleteLessonAction%22%2C%22updateResourceAction%22%2C%22createCourseAction%22%2C%22createLessonAction%22%2C%22completeLessonAction%22%2C%22seedAcademyAdminAction%22%2C%22deleteTrackAction%22%2C%22deleteResourceAction%22%5D%5D%5D&__client_imported__=!"
+      },
+      "layer": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "rsc"
+      }
+    },
+    "aa60452d4a222c4d553407321958a961a82c1c55": {
+      "workers": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22%2Fhome%2Fromaric%2FDocuments%2FProject_Bourse_Agent%2Fbrvm_project%2Ffrontend%2Fsrc%2Fapp%2Fapp%2Facademie%2Factions.ts%22%2C%5B%22updateLessonAction%22%2C%22updateCourseAction%22%2C%22createResourceAction%22%2C%22deleteCourseAction%22%2C%22createTrackAction%22%2C%22markLessonInProgressAction%22%2C%22updateTrackAction%22%2C%22deleteLessonAction%22%2C%22updateResourceAction%22%2C%22createCourseAction%22%2C%22createLessonAction%22%2C%22completeLessonAction%22%2C%22seedAcademyAdminAction%22%2C%22deleteTrackAction%22%2C%22deleteResourceAction%22%5D%5D%5D&__client_imported__=!"
+      },
+      "layer": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "rsc"
+      }
+    },
+    "b041730e16d86c9be0beb777cc3e11d01e326ce1": {
+      "workers": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22%2Fhome%2Fromaric%2FDocuments%2FProject_Bourse_Agent%2Fbrvm_project%2Ffrontend%2Fsrc%2Fapp%2Fapp%2Facademie%2Factions.ts%22%2C%5B%22updateLessonAction%22%2C%22updateCourseAction%22%2C%22createResourceAction%22%2C%22deleteCourseAction%22%2C%22createTrackAction%22%2C%22markLessonInProgressAction%22%2C%22updateTrackAction%22%2C%22deleteLessonAction%22%2C%22updateResourceAction%22%2C%22createCourseAction%22%2C%22createLessonAction%22%2C%22completeLessonAction%22%2C%22seedAcademyAdminAction%22%2C%22deleteTrackAction%22%2C%22deleteResourceAction%22%5D%5D%5D&__client_imported__=!"
+      },
+      "layer": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "rsc"
+      }
+    },
+    "fe453a43b9683301bb5046a3e1b6d93adab16d30": {
+      "workers": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22%2Fhome%2Fromaric%2FDocuments%2FProject_Bourse_Agent%2Fbrvm_project%2Ffrontend%2Fsrc%2Fapp%2Fapp%2Facademie%2Factions.ts%22%2C%5B%22updateLessonAction%22%2C%22updateCourseAction%22%2C%22createResourceAction%22%2C%22deleteCourseAction%22%2C%22createTrackAction%22%2C%22markLessonInProgressAction%22%2C%22updateTrackAction%22%2C%22deleteLessonAction%22%2C%22updateResourceAction%22%2C%22createCourseAction%22%2C%22createLessonAction%22%2C%22completeLessonAction%22%2C%22seedAcademyAdminAction%22%2C%22deleteTrackAction%22%2C%22deleteResourceAction%22%5D%5D%5D&__client_imported__=!"
+      },
+      "layer": {
+        "app/app/academie/[courseSlug]/[lessonSlug]/page": "rsc"
+      }
+    }
+  },
+  "edge": {},
+  "encryptionKey": "LrySCY8a//KgTLZUHbcBcPw3w18iLfnKkuN+lCz5HJc="
+}
