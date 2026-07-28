@@ -51,7 +51,7 @@ test("academy course pages expose validation resources", async ({ page, context 
   await expect(page.getByRole("img", { name: "Fondations BRVM" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Support PDF pilote/ })).toHaveAttribute(
     "href",
-    "/academy/support-pdfs/pilote/fondations-brvm-v7.pdf",
+    "/academy/support-pdfs/pilote/fondations-brvm-v8.pdf",
   );
   await expect(page.getByText("Tests et validation")).toBeVisible();
   await expect(page.getByText("Quiz final debutant")).toBeVisible();

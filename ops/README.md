@@ -23,6 +23,8 @@ Variables critiques:
 - `ADMIN_API_SECRET`
 - budgets `LLM_BUDGET_*`
 
+Regle Supabase DB essentielle: en staging/prod, **ne pas renseigner `DATABASE_URL` ni `ALEMBIC_DATABASE_URL` avec un DSN Docker local** — `Settings` les hydrate automatiquement depuis `SUPABASE_DATABASE_URL` et `SUPABASE_DIRECT_URL`. `SUPABASE_DATABASE_URL` pointe vers le pooler pgBouncer sur le port **:6543** (mode transaction); `SUPABASE_DIRECT_URL` pointe vers le host direct `:5432` et sert principalement a Alembic. Voir `ops/environments/README.md` pour le detail.
+
 ## CI/CD
 
 Workflows GitHub Actions:
@@ -85,6 +87,57 @@ Suite minimale backend:
 - garde-fous de cout
 
 Voir `ops/evals/README.md`.
+
+### Gate operationnel complet
+
+Script: `scripts/run_ops_readiness_check.py`
+
+```bash
+.venv/bin/python scripts/run_ops_readiness_check.py --embedding-backend native
+```
+
+Le gate execute cinq checks dans l'ordre:
+
+| Check | Ce qu'il verifie | Necessite DB active |
+| --- | --- | --- |
+| `database_connectivity` | DNS, TCP et `SELECT 1` vers `DATABASE_URL` (pooler Supabase :6543) | oui |
+| `coverage` | >= 21 societes, blockers d'ingestion absents, couverture aliases/documents/prix/financiers/dividendes a 100 % | oui |
+| `qa_regression` | >= 5 cas QA, 0 echec | oui |
+| `qa_dataset` | >= 50 lignes dataset QA, 0 ligne `needs_review`, taux de validation = 1.0 | non (fichier local) |
+| `incremental_dry_run` | pipeline incremental dry-run sur un symbole test | oui |
+
+> **Note** : la validation de la DB active (check `database_connectivity`) necessite un projet Supabase operationnel et des variables `SUPABASE_DATABASE_URL` / `SUPABASE_DIRECT_URL` valides. Cette etape n'est **pas attendue en developpement local hors-DB**; dans ce cas utiliser `--skip-db-preflight` pour n'executer que les checks offline (`qa_dataset`). La validation DB complete est une etape a part entiere a realiser avant chaque release staging/prod.
+
+Pour un controle rapide sans embeddings natifs ni run incremental:
+
+```bash
+.venv/bin/python scripts/run_ops_readiness_check.py --embedding-backend hash --skip-incremental
+```
+
+Pour un check purement offline (dataset QA uniquement, sans DB):
+
+```bash
+.venv/bin/python scripts/run_ops_readiness_check.py --skip-db-preflight --skip-qa --skip-incremental
+```
+
+En cas d'erreur `supabase_project_or_pooler_tenant_not_found`, corriger `SUPABASE_URL`, `SUPABASE_DATABASE_URL` (host pooler, port **:6543**) et `SUPABASE_DIRECT_URL` depuis les settings du projet Supabase actif (voir `ops/environments/README.md`).
+
+### Banque d'evaluation metier
+
+Script: `scripts/build_eval_question_bank.py`
+
+```bash
+.venv/bin/python scripts/build_eval_question_bank.py --limit 80
+```
+
+Ce script est **100 % offline**: il lit les traces QA locales, ne touche pas la DB et peut tourner sans Supabase.
+
+Artefacts produits sous `storage/analytics/evals/`:
+
+- `brvm_eval_bank.jsonl` — une ligne par question d'evaluation, champs: `eval_id`, `company_symbol`, `category`, `fiscal_year`, `question`, `expected_answer`, `expected_citations`, `human_validation_status`
+- `brvm_eval_manifest.json` — resume: `rows_total`, `symbols_total`, liste `symbols`, repartition `categories`, `human_validation_required: true`
+
+Le champ `human_validation_status` vaut toujours `pending_human_review` a la generation: **une revue humaine est obligatoire avant tout usage comme reference de fine-tuning ou de regression automatisee.**
 
 ## Incidents
 

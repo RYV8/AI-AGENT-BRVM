@@ -2,14 +2,14 @@ services:
   postgres:
     build:
       context: .
-      dockerfile: infra/postgres/Dockerfile
+      dockerfile: docs/infra/postgres/Dockerfile
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-brvm}
       POSTGRES_USER: ${POSTGRES_USER:-brvm}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-brvm}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./infra/postgres/initdb:/docker-entrypoint-initdb.d
+      - ./docs/infra/postgres/initdb:/docker-entrypoint-initdb.d
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-brvm} -d ${POSTGRES_DB:-brvm}"]
       interval: 10s

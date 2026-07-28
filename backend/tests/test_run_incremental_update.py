@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -62,3 +63,16 @@ def test_parse_json_output_accepts_noisy_subprocess_output() -> None:
     output = 'INFO sqlalchemy.engine.Engine select 1\n{"ok": true, "rows": 2}'
 
     assert run_incremental_update._parse_json_output(output) == {'ok': True, 'rows': 2}
+
+
+def test_run_command_returns_structured_failure(monkeypatch) -> None:
+    def fake_run(*args, **kwargs):
+        return subprocess.CompletedProcess(args=args[0], returncode=1, stdout='', stderr='boom')
+
+    monkeypatch.setattr(run_incremental_update.subprocess, 'run', fake_run)
+
+    summary = run_incremental_update._run_command(['python', 'broken.py'])
+
+    assert summary['ok'] is False
+    assert summary['returncode'] == 1
+    assert summary['stderr'] == 'boom'

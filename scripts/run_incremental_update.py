@@ -71,12 +71,33 @@ def _parse_json_output(output: str) -> dict[str, object] | None:
 
 
 def _run_command(command: list[str]) -> dict[str, object]:
-    completed = subprocess.run(command, check=True, capture_output=True, text=True)
+    completed = subprocess.run(command, check=False, capture_output=True, text=True)
     output = completed.stdout.strip()
     parsed = _parse_json_output(output)
     if parsed is not None:
+        if completed.returncode != 0:
+            parsed = {
+                **parsed,
+                'ok': False,
+                'returncode': completed.returncode,
+                'stderr': completed.stderr.strip()[-4000:],
+            }
         return parsed
-    return {'stdout': output, 'stderr': completed.stderr.strip()}
+    return {
+        'ok': completed.returncode == 0,
+        'returncode': completed.returncode,
+        'stdout': output[-4000:],
+        'stderr': completed.stderr.strip()[-4000:],
+    }
+
+
+def _step_ok(summary: dict[str, object]) -> bool:
+    if summary.get('ok') is False:
+        return False
+    if int(summary.get('returncode') or 0) != 0:
+        return False
+    failed = summary.get('failed')
+    return not isinstance(failed, list) or len(failed) == 0
 
 
 def _symbol_args(symbols: list[str]) -> list[str]:
@@ -140,6 +161,7 @@ def main() -> dict[str, object]:
         steps['analytics'] = _run_command(analytics_command)
 
     summary = {
+        'ok': all(_step_ok(step) for step in steps.values()),
         'generated_at': datetime.now(timezone.utc).isoformat(),
         'updated_after': cutoff.isoformat(),
         'symbols': symbols,
@@ -152,4 +174,5 @@ def main() -> dict[str, object]:
 
 
 if __name__ == '__main__':
-    main()
+    result = main()
+    raise SystemExit(0 if result.get('ok') else 1)

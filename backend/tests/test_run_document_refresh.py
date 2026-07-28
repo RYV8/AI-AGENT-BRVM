@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -82,3 +83,16 @@ def test_parse_json_output_accepts_sql_logs_before_summary() -> None:
     parsed = run_document_refresh._parse_json_output(output)
 
     assert parsed == {'documents_seen': 1, 'changed_document_ids': ['doc-1'], 'failed': []}
+
+
+def test_run_command_returns_structured_failure(monkeypatch) -> None:
+    def fake_run(*args, **kwargs):
+        return subprocess.CompletedProcess(args=args[0], returncode=1, stdout='', stderr='boom')
+
+    monkeypatch.setattr(run_document_refresh.subprocess, 'run', fake_run)
+
+    summary = run_document_refresh._run_command(['python', 'broken.py'])
+
+    assert summary['ok'] is False
+    assert summary['returncode'] == 1
+    assert summary['stderr'] == 'boom'

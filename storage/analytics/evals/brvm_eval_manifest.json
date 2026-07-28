@@ -1,0 +1,37 @@
+{
+  "generated_at": "2026-06-23T14:44:39.723500+00:00",
+  "input": "/home/romaric/Documents/Project_Bourse_Agent/brvm_project/storage/analytics/training/qa_traces/qa_traces_all.jsonl",
+  "output": "/home/romaric/Documents/Project_Bourse_Agent/brvm_project/storage/analytics/evals/brvm_eval_bank.jsonl",
+  "rows_total": 80,
+  "symbols_total": 20,
+  "symbols": [
+    "BICC",
+    "BOAB",
+    "BOAC",
+    "BOAN",
+    "CFAC",
+    "CIEC",
+    "ETIT",
+    "NSBC",
+    "ONTC",
+    "ORAC",
+    "PALC",
+    "SAFC",
+    "SDSC",
+    "SGBC",
+    "SHEC",
+    "SIBC",
+    "SNTS",
+    "SPHC",
+    "STBC",
+    "TTLC"
+  ],
+  "categories": {
+    "dividends": 30,
+    "financial_periods": 37,
+    "financial_statement_lines": 13
+  },
+  "automated_validated_rows": 80,
+  "human_approved_rows": 0,
+  "human_validation_required": true
+}

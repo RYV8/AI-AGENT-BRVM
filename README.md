@@ -153,6 +153,26 @@ Les elements TODO-09 sont centralises sous `ops/`:
 
 Le CI/CD est defini dans `.github/workflows/`.
 
+### Gate de readiness operationnel
+
+Avant toute release staging ou prod, executer le gate complet (`scripts/run_ops_readiness_check.py`):
+
+```bash
+.venv/bin/python scripts/run_ops_readiness_check.py --embedding-backend native
+```
+
+Le gate verifie dans l'ordre: connectivite DB (Supabase pooler :6543), couverture donnees, regression QA, dataset QA et dry-run incremental. **La validation DB necessite un projet Supabase actif**; en developpement local sans DB distante, utiliser `--skip-db-preflight`. Detail complet: `ops/README.md`.
+
+### Banque d'evaluation metier (offline)
+
+Pour construire ou regenerer la banque de questions d'evaluation BRVM (ne necessite pas de DB):
+
+```bash
+.venv/bin/python scripts/build_eval_question_bank.py --limit 80
+```
+
+Artefacts: `storage/analytics/evals/brvm_eval_bank.jsonl` et `brvm_eval_manifest.json`. Une revue humaine est obligatoire avant usage comme reference de fine-tuning. Detail: `ops/evals/README.md`.
+
 ## Demarrage rapide TODO-01
 
 Prerequis locaux minimaux : `python3`, `node`, `npm`, `docker`, `docker compose`.
@@ -186,16 +206,21 @@ Points pratiques :
 
 - `DATABASE_URL` est utilisee par l'application en mode async SQLAlchemy
 - `ALEMBIC_DATABASE_URL` est utilisee par Alembic pour les migrations sync
-- si `SUPABASE_DATABASE_URL` est renseignee, l'application peut l'utiliser sans dependre de `postgres` en local
-- si `SUPABASE_DIRECT_URL` est renseignee, Alembic l'utilise pour les migrations
+- si `SUPABASE_DATABASE_URL` est renseignee et que `DATABASE_URL` reste absente/default, l'application l'utilise sans dependre de `postgres` en local
+- si `SUPABASE_DIRECT_URL` est renseignee et que `ALEMBIC_DATABASE_URL` reste absente/default, Alembic l'utilise pour les migrations
 - les URLs `postgresql://...` sont converties automatiquement vers `postgresql+asyncpg://...` et `postgresql+psycopg://...`
+- en mode Supabase, ne copie pas un `DATABASE_URL` Docker local dans l'env de prod/staging, sinon il prendra le dessus sur `SUPABASE_DATABASE_URL`
 
 Exemple minimal :
 
 ```env
+# pooler pgBouncer, port :6543 (transaction mode) — runtime applicatif
 SUPABASE_DATABASE_URL=postgresql://postgres.<project-ref>:<password>@aws-0-eu-west-3.pooler.supabase.com:6543/postgres?sslmode=require
+# host direct, port :5432 — migrations Alembic uniquement
 SUPABASE_DIRECT_URL=postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres?sslmode=require
 ```
+
+Le port **:6543** est celui du pooler pgBouncer de Supabase (mode transaction); le port **:5432** est la connexion directe utilisee par Alembic. Ne pas les inverser. Voir `ops/environments/README.md` pour le detail.
 
 Commande type pour migrer :
 
@@ -212,4 +237,16 @@ Si tu lances le backend hors Docker sans ces variables, la valeur par defaut `@p
 cd brvm_project
 python3 -m compileall backend
 cd backend && pytest
+```
+
+Gate operationnel complet (necessite DB Supabase active) — voir `ops/README.md`:
+
+```bash
+.venv/bin/python scripts/run_ops_readiness_check.py --embedding-backend native
+```
+
+Check offline uniquement (dataset QA, sans DB):
+
+```bash
+.venv/bin/python scripts/run_ops_readiness_check.py --skip-db-preflight --skip-qa --skip-incremental
 ```

@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import re
-import unicodedata
 import uuid
 
 ACADEMY_NAMESPACE = uuid.UUID("4d2fe8c2-6b0b-4a9e-a3a5-84e5c8b73965")
@@ -10,6 +8,19 @@ ACADEMY_NAMESPACE = uuid.UUID("4d2fe8c2-6b0b-4a9e-a3a5-84e5c8b73965")
 def seed_id(*parts: str) -> str:
     key = ":".join(parts)
     return str(uuid.uuid5(ACADEMY_NAMESPACE, key))
+
+
+def build_resource_asset_url(resource: dict) -> str | None:
+    """Return the internal asset URL for a resource.
+
+    Returns None for externally-hosted resources (video, external link) whose
+    URL starts with http:// or https://.  Returns the URL as-is for internal
+    paths (e.g. /app/academie/supports/...).
+    """
+    url: str = resource.get("url", "")
+    if url.startswith(("http://", "https://")):
+        return None
+    return url or None
 
 
 ACADEMY_SEED = [
@@ -58,13 +69,13 @@ Avant d'acheter une action, verifiez toujours quelle SGI vous accompagne, quels 
                                 "is_downloadable": False,
                             },
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Fiche memoire BRVM",
                                 "description": "Resume imprimable des acteurs et du circuit d'un ordre.",
-                                "url": "https://example.com/academy/brvm-fiche-memoire.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/fiche-memoire-brvm",
+                                "mime_type": "text/html",
                                 "order_index": 2,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             },
                         ],
                     },
@@ -116,13 +127,13 @@ N'utilisez pas l'argent dont vous pourriez avoir besoin a court terme.
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Grille objectif et horizon",
                                 "description": "Support pour cadrer son projet avant le premier achat.",
-                                "url": "https://example.com/academy/grille-objectif-horizon.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/grille-objectif-et-horizon",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -145,13 +156,13 @@ Cherchez la cause d'une baisse avant de paniquer ou de renforcer.
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Fiche risque et volatilite",
                                 "description": "Repere simple pour distinguer bruit de marche et vrai risque.",
-                                "url": "https://example.com/academy/fiche-risque-volatilite.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/fiche-risque-et-volatilite",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -215,13 +226,13 @@ Ne choisissez pas une SGI uniquement sur le niveau de frais. La qualite du suivi
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Check-list ouverture de compte",
                                 "description": "Document a utiliser avant rendez-vous avec un SGI.",
-                                "url": "https://example.com/academy/checklist-sgi.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/check-list-ouverture-de-compte",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -275,13 +286,13 @@ Un petit portefeuille est plus sensible aux frais qu'un gros portefeuille.
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Simulateur de frais",
                                 "description": "Aide-memoire pour estimer l'impact du cout total.",
-                                "url": "https://example.com/academy/simulateur-frais.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/simulateur-de-frais",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -336,49 +347,49 @@ Regarder le prix tous les jours sans aucun cadre de decision.
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Carnet de suivi debutant",
                                 "description": "Petit canevas pour suivre sa premiere ligne BRVM.",
-                                "url": "https://example.com/academy/carnet-suivi-debutant.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/carnet-de-suivi-debutant",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             },
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Fiches reflexes debutant",
                                 "description": "Repères simples a consulter avant d'agir.",
-                                "url": "https://example.com/academy/fiches-reflexes-debutant.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/fiches-reflexes-debutant",
+                                "mime_type": "text/html",
                                 "order_index": 2,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             },
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Exercices guides debutant",
                                 "description": "Petites pratiques pour s'entrainer pas a pas.",
-                                "url": "https://example.com/academy/exercices-guides-debutant.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/exercices-guides-debutant",
+                                "mime_type": "text/html",
                                 "order_index": 3,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             },
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Quiz final debutant",
                                 "description": "Validation des reflexes de base avant de passer au niveau suivant.",
-                                "url": "https://example.com/academy/quiz-final-debutant.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/quiz-final-debutant",
+                                "mime_type": "text/html",
                                 "order_index": 4,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             },
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Simulation du premier achat complet",
                                 "description": "Capstone de fin de niveau pour preparer un premier ordre de bout en bout.",
-                                "url": "https://example.com/academy/simulation-du-premier-achat-complet.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/simulation-du-premier-achat-complet",
+                                "mime_type": "text/html",
                                 "order_index": 5,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -421,13 +432,13 @@ L'entreprise peut-elle absorber un choc sans se refinancer dans de mauvaises con
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Grille de lecture du bilan",
                                 "description": "Support de revision avec les postes a verifier.",
-                                "url": "https://example.com/academy/grille-bilan.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/grille-de-lecture-du-bilan",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -450,10 +461,11 @@ Comparez une banque et une teleco: les moteurs de cash ne sont pas les memes, do
 """,
                         "resources": [
                             {
-                                "resource_type": "link",
+                                "resource_type": "file",
                                 "title": "Glossaire ratios financiers",
                                 "description": "Raccourci de revision des definitions utiles.",
-                                "url": "https://example.com/academy/glossaire-ratios",
+                                "url": "/app/academie/supports/glossaire-ratios-financiers",
+                                "mime_type": "text/html",
                                 "order_index": 1,
                                 "is_downloadable": False,
                             }
@@ -480,28 +492,29 @@ La bonne action pour quelqu'un d'autre n'est pas forcement la bonne action pour 
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Profil investisseur simple",
                                 "description": "Lecture simple des grands profils pour guider le test investisseur.",
-                                "url": "https://example.com/academy/profil-investisseur-simple.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/profil-investisseur-simple",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             },
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Fiche simple des styles d'investissement",
                                 "description": "Support pour relier objectifs, horizon et facon d'investir.",
-                                "url": "https://example.com/academy/grille-profils-investisseur.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/fiche-simple-des-styles-d-investissement",
+                                "mime_type": "text/html",
                                 "order_index": 2,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             },
                             {
-                                "resource_type": "link",
+                                "resource_type": "file",
                                 "title": "Glossaire BRVM simple",
                                 "description": "Definitions claires pour les termes de base de l'academie.",
-                                "url": "https://example.com/academy/glossaire-brvm-simple",
+                                "url": "/app/academie/supports/glossaire-brvm-simple",
+                                "mime_type": "text/html",
                                 "order_index": 3,
                                 "is_downloadable": False,
                             }
@@ -527,13 +540,13 @@ Sur la BRVM, la taille d'une ligne doit tenir compte de votre conviction, mais a
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Check-list taille de position",
                                 "description": "Aide-memoire pour cadrer la taille d'une ligne avant l'achat.",
-                                "url": "https://example.com/academy/checklist-taille-position.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/check-list-taille-de-position",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -558,13 +571,13 @@ Ne lisez pas seulement les chiffres. Cherchez le contexte, les ruptures et ce qu
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Plan de lecture rapport annuel",
                                 "description": "Guide de lecture rapide pour les rapports annuels BRVM.",
-                                "url": "https://example.com/academy/plan-lecture-rapport-annuel.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/plan-de-lecture-rapport-annuel",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -589,22 +602,22 @@ Une belle presentation ne remplace jamais une gouvernance lisible.
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Fiche watchlist simple",
                                 "description": "Liste de suivi pour garder les dossiers en observation.",
-                                "url": "https://example.com/academy/fiche-watchlist-simple.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/fiche-watchlist-simple",
+                                "mime_type": "text/html",
                                 "order_index": 2,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             },
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Grille red flags gouvernance",
                                 "description": "Liste de controle pour construire une watchlist prudente.",
-                                "url": "https://example.com/academy/grille-red-flags-gouvernance.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/grille-red-flags-gouvernance",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -629,13 +642,13 @@ Le bon ratio depend du secteur. Une banque, une teleco et une agro n'ont pas les
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Tableau des ratios essentiels",
                                 "description": "Resume des ratios a suivre selon le secteur.",
-                                "url": "https://example.com/academy/tableau-ratios-essentiels.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/tableau-des-ratios-essentiels",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -659,13 +672,13 @@ Un rendement eleve sans base operationnelle saine est souvent un signal fragile.
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Fiche dividende durable",
                                 "description": "Aide-memoire pour evaluer la qualite du dividende.",
-                                "url": "https://example.com/academy/fiche-dividende-durable.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/fiche-dividende-durable",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -699,22 +712,22 @@ Comparez les contraintes d'une banque UEMOA et d'une teleco regionale: leurs ris
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Analyse rapide d'une action",
                                 "description": "Fiche de lecture rapide pour trier une valeur avant une these complete.",
-                                "url": "https://example.com/academy/analyse-rapide-action.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/analyse-rapide-d-une-action",
+                                "mime_type": "text/html",
                                 "order_index": 2,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             },
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Modele de fiche sectorielle",
                                 "description": "Template pour preparer une revue de secteur.",
-                                "url": "https://example.com/academy/fiche-sectorielle.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/modele-de-fiche-sectorielle",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -735,13 +748,13 @@ Une these doit pouvoir etre relue plusieurs mois plus tard. Si elle est vague, e
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Note d'investissement",
                                 "description": "Format court pour consigner une decision avant achat ou renforcement.",
-                                "url": "https://example.com/academy/note-investissement.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/note-d-investissement",
+                                "mime_type": "text/html",
                                 "order_index": 2,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             },
                             {
                                 "resource_type": "video",
@@ -754,40 +767,40 @@ Une these doit pouvoir etre relue plusieurs mois plus tard. Si elle est vague, e
                                 "is_downloadable": False,
                             },
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Modele de these d'investissement",
                                 "description": "Gabarit pratique pour rediger une these claire.",
-                                "url": "https://example.com/academy/modele-these-investissement.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/modele-de-these-d-investissement",
+                                "mime_type": "text/html",
                                 "order_index": 3,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             },
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Cas pratiques intermediaire",
                                 "description": "Scenarios guides pour appliquer les methodes de lecture.",
-                                "url": "https://example.com/academy/cas-pratiques-intermediaire.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/cas-pratiques-intermediaire",
+                                "mime_type": "text/html",
                                 "order_index": 4,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             },
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Quiz final intermediaire",
                                 "description": "Test de validation du niveau intermediaire.",
-                                "url": "https://example.com/academy/quiz-final-intermediaire.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/quiz-final-intermediaire",
+                                "mime_type": "text/html",
                                 "order_index": 5,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             },
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Simulation de these d'investissement",
                                 "description": "Capstone de fin de niveau pour rediger une these complete et exploitable.",
-                                "url": "https://example.com/academy/simulation-de-these-d-investissement.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/simulation-de-these-d-investissement",
+                                "mime_type": "text/html",
                                 "order_index": 6,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -810,13 +823,13 @@ Un multiple seul ne suffit jamais. Il faut le relier a la qualite du business et
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Guide de valorisation simple",
                                 "description": "Support pratique pour cadrer une fourchette de prix.",
-                                "url": "https://example.com/academy/guide-valorisation-simple.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/guide-de-valorisation-simple",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -840,13 +853,13 @@ Sur un marche peu liquide, l'ordre limite et le fractionnement de l'execution co
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Memo execution liquide",
                                 "description": "Fiche pratique pour eviter de surpayer une ligne peu liquide.",
-                                "url": "https://example.com/academy/memo-execution-liquide.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/memo-execution-liquide",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -889,13 +902,13 @@ Le DCF sert a encadrer une valeur raisonnable, pas a justifier n'importe quel pr
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Modele DCF simplifie",
                                 "description": "Support pour construire un encadrement de valeur raisonnable.",
-                                "url": "https://example.com/academy/modele-dcf.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/modele-dcf-simplifie",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -916,10 +929,11 @@ Un multiple eleve peut etre acceptable si le moat est durable et visible. L'inve
 """,
                         "resources": [
                             {
-                                "resource_type": "link",
+                                "resource_type": "file",
                                 "title": "Checklist moat et management",
                                 "description": "Questions de revue qualitative avant investissement.",
-                                "url": "https://example.com/academy/checklist-moat-management",
+                                "url": "/app/academie/supports/checklist-moat-et-management",
+                                "mime_type": "text/html",
                                 "order_index": 1,
                                 "is_downloadable": False,
                             }
@@ -945,13 +959,13 @@ Une croissance visible n'a de valeur que si la base de calcul reste comparable d
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Fiche normalisation comptable",
                                 "description": "Aide-memoire pour retraiter les chiffres avant valorisation.",
-                                "url": "https://example.com/academy/fiche-normalisation-comptable.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/fiche-normalisation-comptable",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -974,13 +988,13 @@ Si la valeur s'effondre au moindre changement d'hypothese, la these est fragile.
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Tableau de sensibilites DCF",
                                 "description": "Support pour tester les hypotheses de valorisation.",
-                                "url": "https://example.com/academy/tableau-sensibilites-dcf.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/tableau-de-sensibilites-dcf",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -1005,10 +1019,11 @@ Une teleco, une banque et un industriel ne se lisent pas avec le meme multiple d
 """,
                         "resources": [
                             {
-                                "resource_type": "link",
+                                "resource_type": "file",
                                 "title": "Guide des comparables sectoriels",
                                 "description": "Repere pour selectionner de vrais pairs de comparaison.",
-                                "url": "https://example.com/academy/guide-comparables-sectoriels",
+                                "url": "/app/academie/supports/guide-des-comparables-sectoriels",
+                                "mime_type": "text/html",
                                 "order_index": 1,
                                 "is_downloadable": False,
                             }
@@ -1034,13 +1049,13 @@ Une bonne allocation du capital renforce la valeur; une mauvaise la dilue.
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Checklist capital allocation",
                                 "description": "Questions de lecture pour juger la qualite de l'allocation du capital.",
-                                "url": "https://example.com/academy/checklist-capital-allocation.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/checklist-capital-allocation",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -1064,13 +1079,13 @@ Sur les financieres, la valeur comptable et la qualite du bilan pesent davantage
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Grille banques et P/B",
                                 "description": "Support de lecture pour les valeurs financieres cotees.",
-                                "url": "https://example.com/academy/grille-banques-pb.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/grille-banques-et-p-b",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -1100,13 +1115,13 @@ Le risque macro ne touche pas toutes les lignes de la meme facon. Votre allocati
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Tableau de bord macro de suivi",
                                 "description": "Modele simple pour surveiller les facteurs macro utiles.",
-                                "url": "https://example.com/academy/tableau-bord-macro.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/tableau-de-bord-macro-de-suivi",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -1157,31 +1172,31 @@ Sur la BRVM, la taille d'une position se decide avec la liquidite, pas avec l'im
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Memo position sizing",
                                 "description": "Fiche pratique pour calibrer une position sur un titre peu liquide.",
-                                "url": "https://example.com/academy/memo-position-sizing.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/memo-position-sizing",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             },
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Tests de resistance expert",
                                 "description": "Scenarios pour mesurer la robustesse d'un portefeuille.",
-                                "url": "https://example.com/academy/tests-resistance-expert.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/tests-de-resistance-expert",
+                                "mime_type": "text/html",
                                 "order_index": 2,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             },
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Cas avances expert",
                                 "description": "Cas guides pour travailler les decisions complexes.",
-                                "url": "https://example.com/academy/cas-avances-expert.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/cas-avances-expert",
+                                "mime_type": "text/html",
                                 "order_index": 3,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -1206,49 +1221,49 @@ Une these se suit jusqu'au bout; si elle ne tient plus, on l'ajuste ou on la cou
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Suivi de portefeuille",
                                 "description": "Cadre simple pour revoir une ligne et la piloter dans le temps.",
-                                "url": "https://example.com/academy/suivi-portefeuille.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/suivi-de-portefeuille",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             },
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Grille d'invalidation de these",
                                 "description": "Support pour documenter les criteres de sortie.",
-                                "url": "https://example.com/academy/grille-invalidation-these.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/grille-d-invalidation-de-these",
+                                "mime_type": "text/html",
                                 "order_index": 2,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             },
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Modele portefeuille expert",
                                 "description": "Cadre de construction et de suivi d'un portefeuille.",
-                                "url": "https://example.com/academy/modele-portefeuille-expert.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/modele-portefeuille-expert",
+                                "mime_type": "text/html",
                                 "order_index": 3,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             },
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Quiz final expert",
                                 "description": "Validation des reflexes de valorisation et de gestion du risque.",
-                                "url": "https://example.com/academy/quiz-final-expert.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/quiz-final-expert",
+                                "mime_type": "text/html",
                                 "order_index": 4,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             },
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Construction et defense d'un portefeuille",
                                 "description": "Capstone de fin de niveau pour construire et defendre un portefeuille BRVM.",
-                                "url": "https://example.com/academy/construction-et-defense-d-un-portefeuille.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/construction-et-defense-d-un-portefeuille",
+                                "mime_type": "text/html",
                                 "order_index": 5,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -1273,13 +1288,13 @@ Si le dossier vous pousse a ignorer les faits, il faut ralentir, pas forcer.
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Fiche anti-biais investisseur",
                                 "description": "Aide-memoire pour garder une discipline de decision.",
-                                "url": "https://example.com/academy/fiche-anti-biais-investisseur.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/fiche-anti-biais-investisseur",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -1303,13 +1318,13 @@ Une operation de capital ne vaut rien sans lecture de son effet par action.
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Guide corporate actions",
                                 "description": "Repere pour mesurer dilution, relution et impact sur la these.",
-                                "url": "https://example.com/academy/guide-corporate-actions.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/guide-corporate-actions",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -1333,13 +1348,13 @@ Le portefeuille final doit ressembler a votre objectif, pas a un ensemble d'acha
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Fiche d'allocation selon votre style",
                                 "description": "Support pour dimensionner un portefeuille selon votre facon d'investir.",
-                                "url": "https://example.com/academy/grille-allocation-profil.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/fiche-d-allocation-selon-votre-style",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -1364,13 +1379,13 @@ Un portefeuille robuste doit survivre a un scenario moins confortable que le sce
 """,
                         "resources": [
                             {
-                                "resource_type": "pdf",
+                                "resource_type": "file",
                                 "title": "Tableau de stress test macro",
                                 "description": "Modele pour evaluer l'impact d'un choc sur le portefeuille.",
-                                "url": "https://example.com/academy/tableau-stress-test-macro.pdf",
-                                "mime_type": "application/pdf",
+                                "url": "/app/academie/supports/tableau-de-stress-test-macro",
+                                "mime_type": "text/html",
                                 "order_index": 1,
-                                "is_downloadable": True,
+                                "is_downloadable": False,
                             }
                         ],
                     },
@@ -1390,28 +1405,6 @@ COURSE_COVER_URLS = {
 }
 
 
-def resource_asset_slug(title: str) -> str:
-    normalized = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode("ascii")
-    normalized = re.sub(r"[^a-zA-Z0-9]+", "-", normalized).strip("-").lower()
-    return normalized or str(uuid.uuid4())
-
-
-def build_resource_asset_url(resource: dict[str, object]) -> str | None:
-    url = str(resource.get("url") or "")
-    if "example.com/academy/" not in url:
-        return None
-    title = str(resource.get("title") or "ressource")
-    return f"/app/academie/supports/{resource_asset_slug(title)}"
-
-
 for track in ACADEMY_SEED:
     for course in track.get("courses", []):
         course["cover_image_url"] = COURSE_COVER_URLS.get(course["slug"])
-        for lesson in course.get("lessons", []):
-            for resource in lesson.get("resources", []):
-                asset_url = build_resource_asset_url(resource)
-                if asset_url:
-                    resource["url"] = asset_url
-                    resource["resource_type"] = "file"
-                    resource["mime_type"] = "text/html"
-                    resource["is_downloadable"] = False

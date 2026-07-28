@@ -40,14 +40,33 @@ def _parse_cutoff(raw_value: str, *, lookback_minutes: int) -> datetime:
 
 
 def _run_command(command: list[str]) -> dict[str, object]:
-    completed = subprocess.run(command, check=True, capture_output=True, text=True)
+    completed = subprocess.run(command, check=False, capture_output=True, text=True)
     output = completed.stdout.strip()
-    if not output:
-        return {'stdout': '', 'stderr': completed.stderr.strip()}
     parsed = _parse_json_output(output)
     if parsed is not None:
+        if completed.returncode != 0:
+            parsed = {
+                **parsed,
+                'ok': False,
+                'returncode': completed.returncode,
+                'stderr': completed.stderr.strip()[-4000:],
+            }
         return parsed
-    return {'stdout': output, 'stderr': completed.stderr.strip()}
+    return {
+        'ok': completed.returncode == 0,
+        'returncode': completed.returncode,
+        'stdout': output[-4000:],
+        'stderr': completed.stderr.strip()[-4000:],
+    }
+
+
+def _step_ok(summary: dict[str, object]) -> bool:
+    if summary.get('ok') is False:
+        return False
+    if int(summary.get('returncode') or 0) != 0:
+        return False
+    failed = summary.get('failed')
+    return not isinstance(failed, list) or len(failed) == 0
 
 
 def _parse_json_output(output: str) -> dict[str, object] | None:
@@ -106,7 +125,20 @@ def main() -> dict[str, object]:
     materialize_summary = _run_command(materialize_command)
     changed_document_ids = materialize_summary.get('changed_document_ids', [])
     document_ids_path: str | None = None
-    if isinstance(changed_document_ids, list) and changed_document_ids:
+    if not _step_ok(materialize_summary):
+        index_summary = {
+            'ok': False,
+            'returncode': 1,
+            'stdout': '',
+            'stderr': 'skipped_after_materialize_failure',
+            'documents_seen': 0,
+            'indexed': 0,
+            'skipped_existing': 0,
+            'skipped_empty': 0,
+            'failed': [],
+            'preview': [],
+        }
+    elif isinstance(changed_document_ids, list) and changed_document_ids:
         with tempfile.NamedTemporaryFile('w', delete=False, suffix='.json') as handle:
             json.dump(changed_document_ids, handle, ensure_ascii=True)
             document_ids_path = handle.name
@@ -123,6 +155,8 @@ def main() -> dict[str, object]:
                 pass
     else:
         index_summary = {
+            'ok': True,
+            'returncode': 0,
             'stdout': '',
             'stderr': 'no_changed_documents_to_index',
             'documents_seen': 0,
@@ -134,6 +168,7 @@ def main() -> dict[str, object]:
         }
 
     summary = {
+        'ok': _step_ok(materialize_summary) and _step_ok(index_summary),
         'updated_after': cutoff.isoformat(),
         'symbols': symbols,
         'materialize': materialize_summary,
@@ -144,4 +179,5 @@ def main() -> dict[str, object]:
 
 
 if __name__ == '__main__':
-    main()
+    result = main()
+    raise SystemExit(0 if result.get('ok') else 1)

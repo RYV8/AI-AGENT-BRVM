@@ -1,5 +1,5 @@
 const COURSE_SUPPORT_PDF_URLS = {
-  "fondations-brvm": "/academy/support-pdfs/pilote/fondations-brvm-v7.pdf",
+  "fondations-brvm": "/academy/support-pdfs/pilote/fondations-brvm-v8.pdf",
 } as const;
 
 export function getAcademyCourseSupportPdfUrl(courseSlug: string): string | null {
